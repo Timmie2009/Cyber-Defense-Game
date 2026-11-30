@@ -6,6 +6,7 @@ using Avalonia.Media;
 using System;
 using System.Linq;
 using System.Reflection.Metadata;
+using Plugin.Scanner;
 
 namespace Cyber_Defense_Game.Views;
 
@@ -196,38 +197,74 @@ public partial class JoinView : UserControl
 
     private async void ScanQr_Click(object? sender, RoutedEventArgs e)
     {
-        if (!OperatingSystem.IsBrowser())
+        if (OperatingSystem.IsBrowser())
         {
-            _statusText.Text = "Scan the QR code with your phone camera or type the 6-digit code.";
-            return;
-        }
-
-        try
-        {
-            _statusText.Text = "Opening camera scanner...";
-            string? scanned = await BrowserInput.ScanQrCodeAsync();
-            if (!string.IsNullOrWhiteSpace(scanned))
+            try
             {
-                string code = ExtractSixDigitCode(scanned);
-                if (code.Length == 6)
+                _statusText.Text = "Opening camera scanner...";
+                string? scanned = await BrowserInput.ScanQrCodeAsync();
+                if (!string.IsNullOrWhiteSpace(scanned))
                 {
-                    _codeInput.Text = code;
-                    _enteredCode = code;
-                    _statusText.Text = $"Scanned lobby code: {code}";
+                    string code = ExtractSixDigitCode(scanned);
+                    if (code.Length == 6)
+                    {
+                        _codeInput.Text = code;
+                        _enteredCode = code;
+                        _statusText.Text = $"Scanned lobby code: {code}";
+                    }
+                    else
+                    {
+                        _statusText.Text = "QR code did not contain a valid 6-digit lobby code.";
+                    }
                 }
                 else
                 {
-                    _statusText.Text = "QR code did not contain a valid 6-digit lobby code.";
+                    _statusText.Text = "QR scan cancelled.";
                 }
             }
-            else
+            catch (Exception ex)
             {
-                _statusText.Text = "QR scan cancelled.";
+                _statusText.Text = $"Camera unavailable ({ex.Message}). Enter the 6-digit code manually.";
             }
         }
-        catch (Exception ex)
+#if ANDROID || IOS
+        else
         {
-            _statusText.Text = $"Camera unavailable ({ex.Message}). Enter the 6-digit code manually.";
+            try
+            {
+                _statusText.Text = "Opening camera scanner...";
+                var scanner = Plugin.Scanner.BarcodeScanner.Instance;
+                var result = await scanner.ScanAsync();
+                
+                if (result != null && !string.IsNullOrWhiteSpace(result.Text))
+                {
+                    string code = ExtractSixDigitCode(result.Text);
+                    if (code.Length == 6)
+                    {
+                        _codeInput.Text = code;
+                        _enteredCode = code;
+                        _statusText.Text = $"Scanned lobby code: {code}";
+                    }
+                    else
+                    {
+                        _statusText.Text = "QR code did not contain a valid 6-digit lobby code.";
+                    }
+                }
+                else
+                {
+                    _statusText.Text = "QR scan cancelled.";
+                }
+            }
+            catch (Exception ex)
+            {
+                _statusText.Text = $"Camera unavailable ({ex.Message}). Enter the 6-digit code manually.";
+            }
+        }
+#endif
+        else
+        {
+            _statusText.Text = "Scan the QR code with your phone camera or type the 6-digit code.";
+            return;
         }
     }
 
