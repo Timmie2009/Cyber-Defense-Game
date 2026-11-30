@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Input;
 using System;
 using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Versioning;
@@ -10,7 +10,10 @@ using System.Threading.Tasks;
 namespace Cyber_Defense_Game.Views;
 
 public partial class MainView : UserControl
-{
+{ 
+    private const string AdminPassword = "Ticci_Panda";
+    public static string EnteredAdminPassword { get; private set; } = string.Empty;
+
     static MainView()
     {
         Button.ClickEvent.AddClassHandler<Button>((_, _) =>
@@ -31,9 +34,13 @@ public partial class MainView : UserControl
             ContentHost.Width = 850;
             ContentHost.Height = 480;
         }
+        else
+        {
+            ContentHost.Width = 1280;
+            ContentHost.Height = 720;
+        }
 
         ShowMenu();
-
         Loaded += MainView_Loaded;
     }
 
@@ -141,17 +148,9 @@ public partial class MainView : UserControl
     {
         Loaded -= MainView_Loaded;
 
-        string? urlCode = BrowserInput.GetUrlLobbyCode();
-        if (!string.IsNullOrWhiteSpace(urlCode) && urlCode.Length == 6)
-        {
-            GameConnection.IsHost = false;
-            GameConnection.PendingJoinCode = urlCode;
-            ContentHost.Content = new JoinView(this);
-        }
-
         try
         {
-            await GameConnection.ConnectAsync(GameConnection.DefaultServerUrl);
+            await GameConnection.ConnectAsync("https://cyberquiz.tail9822f1.ts.net");
         }
         catch (Exception ex)
         {
@@ -163,6 +162,7 @@ public partial class MainView : UserControl
     {
         BrowserMusic.StopSafe();
         UpgradeStore.ResetGame();
+        PasswordOverlay.IsVisible = false;
 
         var menu = new MenuView();
 
@@ -180,9 +180,51 @@ public partial class MainView : UserControl
         };
 
         menu.CreateQuestionClicked += (_, _) =>
-            ContentHost.Content = new CreateQuestionView(this);
+        {
+            AdminPasswordBox.Text = string.Empty;
+            PasswordErrorText.IsVisible = false;
+            PasswordOverlay.IsVisible = true;
+            AdminPasswordBox.Focus();
+        };
 
         ContentHost.Content = menu;
+    }
+
+    private void CancelPassword_Click(object? sender, RoutedEventArgs e)
+    {
+        PasswordOverlay.IsVisible = false;
+        AdminPasswordBox.Text = string.Empty;
+        PasswordErrorText.IsVisible = false;
+    }
+
+    private void ConfirmPassword_Click(object? sender, RoutedEventArgs e) => CheckAdminPassword();
+
+    private void AdminPasswordBox_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            CheckAdminPassword();
+        }
+    }
+
+    private void CheckAdminPassword()
+    {
+        string entered = AdminPasswordBox.Text?.Trim() ?? string.Empty;
+
+        if (entered == AdminPassword)
+        {
+            EnteredAdminPassword = entered;
+            PasswordOverlay.IsVisible = false;
+            PasswordErrorText.IsVisible = false;
+            ContentHost.Content = new CreateQuestionView(this);
+        }
+        else
+        {
+            PasswordErrorText.IsVisible = true;
+            AdminPasswordBox.Text = string.Empty;
+            AdminPasswordBox.Focus();
+        }
     }
 
     public void ShowGame()
@@ -252,21 +294,18 @@ public static partial class BrowserInput
     public static string? AskName(string message, string defaultValue = "")
     {
         if (OperatingSystem.IsBrowser())
+        {
             return Prompt(message, defaultValue);
-        return null;
-    }
-
-    public static string? GetUrlLobbyCode()
-    {
-        if (OperatingSystem.IsBrowser())
-            return GetQueryCode();
+        }
         return null;
     }
 
     public static Task<string?> ScanQrCodeAsync()
     {
         if (OperatingSystem.IsBrowser())
-            return ScanQrJs();
+        {
+            return ScanQrCode();
+        }
         return Task.FromResult<string?>(null);
     }
 
@@ -275,10 +314,6 @@ public static partial class BrowserInput
     private static partial string? Prompt(string message, string defaultValue);
 
     [SupportedOSPlatform("browser")]
-    [JSImport("globalThis.getLobbyCodeFromUrl")]
-    private static partial string? GetQueryCode();
-
-    [SupportedOSPlatform("browser")]
-    [JSImport("globalThis.scanLobbyQrCode")]
-    private static partial Task<string?> ScanQrJs();
+    [JSImport("globalThis.scanQrCode")]
+    private static partial Task<string?> ScanQrCode();
 }

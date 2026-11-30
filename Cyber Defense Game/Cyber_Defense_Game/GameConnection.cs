@@ -170,13 +170,17 @@ public static class GameConnection
         _connection?.InvokeAsync("NextQuestion") ?? Task.CompletedTask;
 
     public static Task SaveQuestionAsync(QuizQuestion question) =>
-        _connection?.InvokeAsync("SaveQuestion", question) ?? Task.CompletedTask;
+    _connection?.InvokeAsync("SaveQuestion", question, Views.MainView.EnteredAdminPassword) ?? Task.CompletedTask;
+
+    public static Task DeleteQuestionAsync(string questionName) =>
+        _connection?.InvokeAsync("DeleteQuestion", questionName, Views.MainView.EnteredAdminPassword) ?? Task.CompletedTask;
+
+
 
     public static Task LoadQuestionAsync(string questionName) =>
         _connection?.InvokeAsync("LoadQuestion", questionName) ?? Task.CompletedTask;
 
-    public static Task DeleteQuestionAsync(string questionName) =>
-        _connection?.InvokeAsync("DeleteQuestion", questionName) ?? Task.CompletedTask;
+
 
     public static Task EndRoundAsync() =>
         _connection?.InvokeAsync("EndRound") ?? Task.CompletedTask;
@@ -195,4 +199,5 @@ public static class GameConnection
 
     public static Task TriggerVictoryAsync(int finalScore, int livesLeft) =>
         _connection?.InvokeAsync("TriggerVictory", finalScore, livesLeft) ?? Task.CompletedTask;
+
 }

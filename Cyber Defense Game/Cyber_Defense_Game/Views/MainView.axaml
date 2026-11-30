@@ -18,9 +18,78 @@
                IsHitTestVisible="False" />
 
         <Viewbox Stretch="Uniform" StretchDirection="Both">
-            <ContentControl x:Name="ContentHost"
-                            Width="1280"
-                            Height="720" />
+            <Grid Width="{Binding #ContentHost.Width}"
+                  Height="{Binding #ContentHost.Height}">
+                
+                <ContentControl x:Name="ContentHost"
+                                Width="1280"
+                                Height="720" />
+
+                <!-- Wachtwoord pop-up overlay (werkt op Desktop, Browser én Mobiel) -->
+                <Border x:Name="PasswordOverlay"
+                        Background="#CC050A14"
+                        IsVisible="False">
+                    <Border Background="#1B263B"
+                            BorderBrush="#4FC3F7"
+                            BorderThickness="2"
+                            CornerRadius="16"
+                            Padding="30"
+                            Width="440"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                        <StackPanel Spacing="16">
+                            <TextBlock Text="Password"
+                                       FontSize="26"
+                                       FontWeight="Bold"
+                                       Foreground="White"
+                                       HorizontalAlignment="Center" />
+
+                            <TextBlock Text="Please enter the password to edit questions"
+                                       FontSize="16"
+                                       Foreground="#B0BEC5"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center" />
+
+                            <TextBox x:Name="AdminPasswordBox"
+                                     PasswordChar="•"
+                                     Watermark="Password..."
+                                     FontSize="20"
+                                     KeyDown="AdminPasswordBox_KeyDown" />
+
+                            <TextBlock x:Name="PasswordErrorText"
+                                       Text="Wrong password!"
+                                       Foreground="#FF5252"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"
+                                       IsVisible="False" />
+
+                            <UniformGrid Rows="1" Columns="2" Margin="0,8,0,0">
+                                <Button Content="Cancel"
+                                        Background="#455A64"
+                                        Foreground="White"
+                                        FontSize="18"
+                                        FontWeight="Bold"
+                                        Margin="0,0,8,0"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Click="CancelPassword_Click" />
+
+                                <Button Content="Confirm"
+                                        Background="#1E88E5"
+                                        Foreground="White"
+                                        FontSize="18"
+                                        FontWeight="Bold"
+                                        Margin="8,0,0,0"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Click="ConfirmPassword_Click" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </Border>
+
+            </Grid>
         </Viewbox>
 
         <TextBlock Text="v1.3.1"

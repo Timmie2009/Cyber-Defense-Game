@@ -113,19 +113,31 @@ public class GameHub : Hub
         }
     }
 
-    public async Task SaveQuestion(QuizQuestion question)
+    private const string AdminPassword = "Ticci_Panda";
+
+
+
+    public async Task SaveQuestion(QuizQuestion question, string password)
     {
+        if (password != AdminPassword)
+            throw new HubException("Onjuist beheerderswachtwoord.");
+
         SaveQuestionFile(question);
         await Clients.All.SendAsync("QuestionSaved", question);
     }
 
-    public async Task DeleteQuestion(string questionName)
+    public async Task DeleteQuestion(string questionName, string password)
     {
+        if (password != AdminPassword)
+            throw new HubException("Onjuist beheerderswachtwoord.");
+
         lock (FileLock)
         {
             var path = Path.Combine(QuestionsFolder, $"{GetSafeFileName(questionName)}.json");
             if (File.Exists(path))
+            {
                 File.Delete(path);
+            }
         }
         await Clients.All.SendAsync("QuestionDeleted", questionName);
     }
