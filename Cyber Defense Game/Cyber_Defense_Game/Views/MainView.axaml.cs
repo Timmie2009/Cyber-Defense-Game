@@ -282,3 +282,4 @@ public static partial class BrowserInput
     [JSImport("globalThis.scanLobbyQrCode")]
     private static partial Task<string?> ScanQrJs();
 }
+
