@@ -20,6 +20,7 @@
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+    <PackageReference Include="QRCoder" />
     <PackageReference Include="Plugin.Scanner" />
     <PackageReference Include="Plugin.Scanner.Core" />
     <PackageReference Include="Plugin.Scanner.Avalonia" />

@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using System;
@@ -16,7 +16,7 @@ public static class QrCodeGenerator
 
     public static WriteableBitmap CreateBitmap(string text, int scale = 8, int quietZone = 3)
     {
-        bool[,] modules = Encode(text);
+        bool[,] modules = EncodeWithQRCoder(text);
         int size = modules.GetLength(0);
         int total = (size + quietZone * 2) * scale;
 
@@ -50,6 +50,16 @@ public static class QrCodeGenerator
         return bmp;
     }
 
+    private static bool[,] EncodeWithQRCoder(string text)
+    {
+        var data = QRCoder.QRCodeGenerator.GenerateQrCode(text, QRCoder.QRCodeGenerator.ECCLevel.L);
+        int size = data.ModuleMatrix.Count;
+        bool[,] modules = new bool[size, size];
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+                modules[y, x] = data.ModuleMatrix[y][x];
+        return modules;
+    }
     private static bool[,] Encode(string text)
     {
         byte[] raw = Encoding.UTF8.GetBytes(text);
@@ -256,3 +266,4 @@ public static class QrCodeGenerator
         return (byte)z;
     }
 }
+
