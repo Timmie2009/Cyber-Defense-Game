@@ -28,6 +28,8 @@ public partial class JoinView : UserControl
         {
             Width = 150,
             MaxLength = 6,
+            IsReadOnly = false,
+            Focusable = true,
             FontSize = 20,
             FontWeight = FontWeight.Bold,
             TextAlignment = TextAlignment.Center,
@@ -155,7 +157,7 @@ public partial class JoinView : UserControl
 
         _codeInput.TextChanged += (_, _) =>
         {
-            string digitsOnly = new string((_codeInput.Text ?? string.Empty).Where(char.IsDigit).ToArray());
+            string digitsOnly = new string((_codeInput.Text ?? string.Empty).Where(char.IsAsciiDigit).Take(6).ToArray());
             if (_codeInput.Text != digitsOnly)
                 _codeInput.Text = digitsOnly;
             _enteredCode = digitsOnly;
@@ -283,9 +285,10 @@ public partial class JoinView : UserControl
     {
         _submitNameButton.Focus();
 
-        string code = !string.IsNullOrWhiteSpace(_codeInput.Text)
+        string rawCode = !string.IsNullOrWhiteSpace(_codeInput.Text)
             ? _codeInput.Text.Trim()
             : _enteredCode.Trim();
+        string code = new string(rawCode.Where(char.IsAsciiDigit).Take(6).ToArray());
 
         if (code.Length != 6)
         {
@@ -330,3 +333,4 @@ bool ok = await GameConnection.JoinLobbyAsync(code, playerName);
         }
     }
 }
+
