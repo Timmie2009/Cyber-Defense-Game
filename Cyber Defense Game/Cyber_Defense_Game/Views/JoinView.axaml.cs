@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using System;
+using System.Threading.Tasks;
 using System.Linq;
 using System.Reflection.Metadata;
 using Cyber_Defense_Game.Helpers;
@@ -57,7 +58,7 @@ public partial class JoinView : UserControl
             HorizontalContentAlignment = HorizontalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center
         };
-        _submitNameButton.Click += Submit_Click;
+        _submitNameButton.Click += async (submitSender, submitEvent) => await SubmitJoinAsync(submitSender, submitEvent);
 
         _statusText = new TextBlock
         {
@@ -190,6 +191,7 @@ public partial class JoinView : UserControl
                         _codeInput.Text = code;
                         _enteredCode = code;
                         _statusText.Text = $"Scanned lobby code: {code}";
+                        await SubmitJoinAsync(sender, e);
                     }
                     else
                     {
@@ -281,7 +283,9 @@ public partial class JoinView : UserControl
         _main?.ShowMenu();
     }
 
-    private async void Submit_Click(object? sender, RoutedEventArgs e)
+    private async void Submit_Click(object? sender, RoutedEventArgs e) => await SubmitJoinAsync(sender, e);
+
+    private async Task SubmitJoinAsync(object? sender, RoutedEventArgs e)
     {
         _submitNameButton.Focus();
 
@@ -333,4 +337,9 @@ bool ok = await GameConnection.JoinLobbyAsync(code, playerName);
         }
     }
 }
+
+
+
+
+
 

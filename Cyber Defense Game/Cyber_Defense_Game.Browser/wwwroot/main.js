@@ -71,19 +71,18 @@ globalThis.scanLobbyQrCode = async function () {
         throw error;
     }
 
+    // Load jsQR always; use it as a fallback when native BarcodeDetector finds nothing.
     let jsQRDecoder = null;
-    if (!hasNativeDetector) {
-        try {
-            await import("./jsQR.js");
-            jsQRDecoder = globalThis.jsQR;
-        } catch (error) {
-            stream.getTracks().forEach(track => track.stop());
-            throw error;
-        }
-        if (typeof jsQRDecoder !== "function") {
-            stream.getTracks().forEach(track => track.stop());
-            throw new Error("QR scanner fallback could not be loaded");
-        }
+    try {
+        await import("./jsQR.js");
+        jsQRDecoder = globalThis.jsQR;
+    } catch (error) {
+        stream.getTracks().forEach(track => track.stop());
+        throw error;
+    }
+    if (typeof jsQRDecoder !== "function") {
+        stream.getTracks().forEach(track => track.stop());
+        throw new Error("QR scanner fallback could not be loaded");
     }
 
     return new Promise((resolve) => {
@@ -135,9 +134,12 @@ globalThis.scanLobbyQrCode = async function () {
                 if (video.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA &&
                     video.videoWidth > 0 && video.videoHeight > 0) {
 
-                    const rawValue = nativeDetector
+                    let rawValue = nativeDetector
                         ? await scanWithNativeDetector(nativeDetector, video)
-                        : scanWithJsQR(jsQRDecoder, video, canvas, context);
+                        : "";
+
+                    // Native BarcodeDetector can be present but fail to recognize a QR code.
+                    if (!rawValue) rawValue = scanWithJsQR(jsQRDecoder, video, canvas, context);
 
                     if (!active) return;
                     if (rawValue) {
@@ -153,8 +155,12 @@ globalThis.scanLobbyQrCode = async function () {
     });
 
     async function scanWithNativeDetector(detector, video) {
-        const codes = await detector.detect(video);
-        return codes.length > 0 && codes[0].rawValue ? codes[0].rawValue : "";
+        try {
+            const codes = await detector.detect(video);
+            return codes.length > 0 && codes[0].rawValue ? codes[0].rawValue : "";
+        } catch (_) {
+            return "";
+        }
     }
 
     function scanWithJsQR(decoder, video, canvas, context) {
@@ -163,7 +169,7 @@ globalThis.scanLobbyQrCode = async function () {
         canvas.height = video.videoHeight;
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
         const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-        const result = decoder(imageData.data, imageData.width, imageData.height, { inversionAttempts: "dontInvert" });
+        const result = decoder(imageData.data, imageData.width, imageData.height, { inversionAttempts: "attemptBoth" });
         return result && result.data ? result.data : "";
     }
 };
@@ -175,3 +181,5 @@ const dotnetRuntime = await dotnet
 const config = dotnetRuntime.getConfig();
 
 await dotnetRuntime.runMain(config.mainAssemblyName, [globalThis.location.href]);
+
+
