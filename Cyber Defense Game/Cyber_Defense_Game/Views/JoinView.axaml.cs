@@ -6,7 +6,7 @@ using Avalonia.Media;
 using System;
 using System.Linq;
 using System.Reflection.Metadata;
-using Plugin.Scanner;
+using Cyber_Defense_Game.Helpers;
 
 namespace Cyber_Defense_Game.Views;
 
@@ -161,47 +161,24 @@ public partial class JoinView : UserControl
             _enteredCode = digitsOnly;
         };
 
-        _codeInput.PointerPressed += (_, _) =>
-        {
-            _codeInput.Focus();
-            if (OperatingSystem.IsBrowser() && string.IsNullOrWhiteSpace(_codeInput.Text))
-            {
-                var prompted = BrowserInput.AskName("Enter 6-digit lobby code:", _enteredCode);
-                if (!string.IsNullOrWhiteSpace(prompted))
-                {
-                    string clean = new string(prompted.Where(char.IsDigit).Take(6).ToArray());
-                    _codeInput.Text = clean;
-                    _enteredCode = clean;
-                }
-            }
-        };
-
+        // Keep native text editing and selection behavior, including on mobile browsers.
         _nameInput.TextChanged += (_, _) => _enteredName = _nameInput.Text ?? string.Empty;
 
-        _nameInput.PointerPressed += (_, _) =>
-        {
-            _nameInput.Focus();
-            if (OperatingSystem.IsBrowser() && string.IsNullOrWhiteSpace(_nameInput.Text))
-            {
-                var prompted = BrowserInput.AskName("Enter your player name:", _enteredName);
-                if (!string.IsNullOrWhiteSpace(prompted))
-                {
-                    _nameInput.Text = prompted.Trim();
-                    _enteredName = prompted.Trim();
-                }
-            }
-        };
+        // Do not intercept pointer events; mobile browsers need native focus and selection.
     }
 
     public JoinView(MainView main) : this() => _main = main;
 
     private async void ScanQr_Click(object? sender, RoutedEventArgs e)
     {
+        _statusText.Text = "Scan button pressed...";
+        
+        // 1. Browser check (also used by mobile web browsers)
         if (OperatingSystem.IsBrowser())
         {
             try
             {
-                _statusText.Text = "Opening camera scanner...";
+                _statusText.Text = "Opening browser scanner...";
                 string? scanned = await BrowserInput.ScanQrCodeAsync();
                 if (!string.IsNullOrWhiteSpace(scanned))
                 {
@@ -227,44 +204,46 @@ public partial class JoinView : UserControl
                 _statusText.Text = $"Camera unavailable ({ex.Message}). Enter the 6-digit code manually.";
             }
         }
-#if ANDROID || IOS
-        else
+        // 2. Mobile check (Android / iOS)
+        else if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS())
         {
             try
             {
-                _statusText.Text = "Opening camera scanner...";
-                var scanner = Plugin.Scanner.BarcodeScanner.Instance;
-                var result = await scanner.ScanAsync();
+                _statusText.Text = "Requesting mobile permission...";
+                bool hasPermission = await CameraHelper.RequestCameraPermissionAsync();
                 
-                if (result != null && !string.IsNullOrWhiteSpace(result.Text))
+                _statusText.Text = "Opening scanner...";
+                var options = new Plugin.Scanner.Options.BarcodeScanOptions { Formats = Plugin.Scanner.Core.Models.Enums.BarcodeFormat.QR };
+                var result = await Plugin.Scanner.Avalonia.BarcodeScanner.Default.ScanAsync(options, System.Threading.CancellationToken.None).ConfigureAwait(false);
+                
+                if (result != null && !string.IsNullOrWhiteSpace(result.Value))
                 {
-                    string code = ExtractSixDigitCode(result.Text);
+                    string code = ExtractSixDigitCode(result.Value);
                     if (code.Length == 6)
                     {
                         _codeInput.Text = code;
                         _enteredCode = code;
-                        _statusText.Text = $"Scanned lobby code: {code}";
+                        _statusText.Text = $"Scanned: {code}";
                     }
                     else
                     {
-                        _statusText.Text = "QR code did not contain a valid 6-digit lobby code.";
+                        _statusText.Text = "Invalid QR code.";
                     }
                 }
                 else
                 {
-                    _statusText.Text = "QR scan cancelled.";
+                    _statusText.Text = "QR scan cancelled or no result.";
                 }
             }
             catch (Exception ex)
             {
-                _statusText.Text = $"Camera unavailable ({ex.Message}). Enter the 6-digit code manually.";
+                _statusText.Text = $"Camera error: {ex.Message}";
             }
         }
-#endif
+        // 3. Fallback
         else
         {
-            _statusText.Text = "Scan the QR code with your phone camera or type the 6-digit code.";
-            return;
+            _statusText.Text = "Camera scanning is not supported on this device/platform.";
         }
     }
 
@@ -351,3 +330,4 @@ bool ok = await GameConnection.JoinLobbyAsync(code, playerName);
         }
     }
 }
+

@@ -1,4 +1,4 @@
-﻿import { dotnet } from './_framework/dotnet.js'
+import { dotnet } from './_framework/dotnet.js'
 
 const is_browser = typeof window != "undefined";
 if (!is_browser) throw new Error(`Expected to be running in a browser`);
@@ -44,59 +44,120 @@ globalThis.getLobbyCodeFromUrl = function () {
 };
 
 globalThis.scanLobbyQrCode = async function () {
-    if (!("BarcodeDetector" in window)) {
-        throw new Error("In-app QR scanner not supported in this browser; scan with your phone camera instead");
+    if (!window.isSecureContext) {
+        throw new Error("Camera access on mobile web requires HTTPS (or localhost)");
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Camera access is not available in this browser");
     }
 
-    const detector = new BarcodeDetector({ formats: ["qr_code"] });
+    const hasNativeDetector = "BarcodeDetector" in window;
+    const nativeDetector = hasNativeDetector
+        ? new BarcodeDetector({ formats: ["qr_code"] })
+        : null;
+
+    // Request camera access before awaiting anything else to preserve mobile user activation.
     const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" }
+        video: { facingMode: { ideal: "environment" } },
+        audio: false
     });
+
+    let jsQRDecoder = null;
+    if (!hasNativeDetector) {
+        try {
+            await import("./jsQR.js");
+            jsQRDecoder = globalThis.jsQR;
+        } catch (error) {
+            stream.getTracks().forEach(track => track.stop());
+            throw error;
+        }
+        if (typeof jsQRDecoder !== "function") {
+            stream.getTracks().forEach(track => track.stop());
+            throw new Error("QR scanner fallback could not be loaded");
+        }
+    }
 
     return new Promise((resolve) => {
         const overlay = document.createElement("div");
-        overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;";
+        overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;box-sizing:border-box;";
 
         const video = document.createElement("video");
-        video.style.cssText = "width:300px;height:300px;object-fit:cover;border:3px solid #00E5FF;border-radius:12px;";
+        video.style.cssText = "width:min(85vw,85vh);height:min(85vw,85vh);object-fit:cover;border:3px solid #00E5FF;border-radius:12px;background:#000;";
         video.srcObject = stream;
+        video.muted = true;
+        video.autoplay = true;
+        video.playsInline = true;
         video.setAttribute("playsinline", "true");
-        video.play();
+        video.setAttribute("webkit-playsinline", "true");
+        video.setAttribute("aria-label", "QR code camera preview");
 
         const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
         cancelBtn.textContent = "Cancel";
-        cancelBtn.style.cssText = "padding:10px 24px;font-size:16px;border-radius:8px;cursor:pointer;";
+        cancelBtn.style.cssText = "padding:12px 28px;font-size:16px;border-radius:8px;cursor:pointer;touch-action:manipulation;";
+        cancelBtn.setAttribute("aria-label", "Cancel QR scanner");
 
         overlay.appendChild(video);
         overlay.appendChild(cancelBtn);
         document.body.appendChild(overlay);
 
         let active = true;
+        let animationFrameId = 0;
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+
         const cleanup = (result) => {
+            if (!active) return;
             active = false;
-            stream.getTracks().forEach(t => t.stop());
+            cancelAnimationFrame(animationFrameId);
+            stream.getTracks().forEach(track => track.stop());
+            video.pause();
+            video.srcObject = null;
             overlay.remove();
             resolve(result);
         };
 
-        cancelBtn.onclick = () => cleanup("");
+        cancelBtn.addEventListener("click", () => cleanup(""));
+        video.play().catch(() => { });
 
         const scanLoop = async () => {
             if (!active) return;
             try {
-                const codes = await detector.detect(video);
-                if (codes.length > 0 && codes[0].rawValue) {
-                    cleanup(codes[0].rawValue);
-                    return;
+                if (video.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA &&
+                    video.videoWidth > 0 && video.videoHeight > 0) {
+
+                    const rawValue = nativeDetector
+                        ? await scanWithNativeDetector(nativeDetector, video)
+                        : scanWithJsQR(jsQRDecoder, video, canvas, context);
+
+                    if (!active) return;
+                    if (rawValue) {
+                        cleanup(rawValue);
+                        return;
+                    }
                 }
             } catch (_) { }
-            requestAnimationFrame(scanLoop);
+            if (active) animationFrameId = requestAnimationFrame(scanLoop);
         };
-        requestAnimationFrame(scanLoop);
+
+        animationFrameId = requestAnimationFrame(scanLoop);
     });
+
+    async function scanWithNativeDetector(detector, video) {
+        const codes = await detector.detect(video);
+        return codes.length > 0 && codes[0].rawValue ? codes[0].rawValue : "";
+    }
+
+    function scanWithJsQR(decoder, video, canvas, context) {
+        if (!context) return "";
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+        const result = decoder(imageData.data, imageData.width, imageData.height, { inversionAttempts: "dontInvert" });
+        return result && result.data ? result.data : "";
+    }
 };
-
-
 const dotnetRuntime = await dotnet
     .withDiagnosticTracing(false)
     .withApplicationArgumentsFromQuery()
@@ -105,3 +166,4 @@ const dotnetRuntime = await dotnet
 const config = dotnetRuntime.getConfig();
 
 await dotnetRuntime.runMain(config.mainAssemblyName, [globalThis.location.href]);
+
