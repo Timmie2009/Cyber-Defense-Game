@@ -15,6 +15,8 @@
   </ItemGroup>
 
   <PropertyGroup>
+    <WasmBuildNative>true</WasmBuildNative>
+    <InvariantGlobalization>true</InvariantGlobalization>
     <UseSystemResourceKeys>false</UseSystemResourceKeys>
   </PropertyGroup>
   <PropertyGroup>
@@ -35,3 +37,5 @@
     <Folder Include="wwwroot\audio\" />
   </ItemGroup>
 </Project>
+
+
