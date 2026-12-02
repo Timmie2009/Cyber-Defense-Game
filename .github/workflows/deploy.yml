@@ -100,4 +100,4 @@ jobs:
         run: docker compose -f /root/game/docker-compose.yml up -d --force-recreate server
 
       - name: 5. Synchroniseer website naar GNS3 cloud-server (student)
-        run: rsync -avz --delete /root/game/wwwroot/ student@100.91.10.1:/root/game/wwwroot/
+        run: rsync -rlz --delete --omit-dir-times --no-owner --no-group --no-perms --safe-links --stats /root/game/wwwroot/ student@100.91.10.1:/root/game/wwwroot/
