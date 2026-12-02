@@ -1,19 +1,30 @@
-﻿<Project>
-	<PropertyGroup>
-		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-	</PropertyGroup>
-	<ItemGroup>
-		<PackageVersion Include="Avalonia" Version="12.1.4" />
-		<PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.4" />
-		<PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.4" />
-		<PackageVersion Include="Avalonia.Desktop" Version="12.1.4" />
-		<PackageVersion Include="Avalonia.iOS" Version="12.1.4" />
-		<PackageVersion Include="Avalonia.Browser" Version="12.1.4" />
-		<PackageVersion Include="Avalonia.Android" Version="12.1.4" />
-		<PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
-		<PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-		<PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.14" />
-		<PackageVersion Include="SkiaSharp.NativeAssets.WebAssembly" Version="3.119.4" />
-		<PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
-	</ItemGroup>
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Avalonia" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.iOS" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Browser" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Android" Version="12.2.0" />
+    <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.14" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.WebAssembly" Version="3.119.4" />
+    <PackageVersion Include="Xamarin.AndroidX.Core.Core.Ktx" Version="1.17.0.2" />
+    <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.2.0.3" />
+    <PackageVersion Include="Xamarin.AndroidX.Compose.Runtime.Annotation.Jvm" Version="1.10.0.1" />
+    <PackageVersion Include="Plugin.Scanner" Version="0.0.1" />
+    <PackageVersion Include="Plugin.Scanner.Android" Version="0.0.1" />
+    <PackageVersion Include="Plugin.Scanner.Avalonia" Version="0.0.1" />
+    <PackageVersion Include="Plugin.Scanner.Core" Version="0.0.1" />
+    <PackageVersion Include="Plugin.Scanner.iOS" Version="0.0.1" />
+    <PackageVersion Include="QRCoder" Version="1.6.0" />
+</ItemGroup>
 </Project>
+
+
+

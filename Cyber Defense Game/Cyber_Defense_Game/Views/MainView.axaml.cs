@@ -300,11 +300,20 @@ public static partial class BrowserInput
         return null;
     }
 
+    public static string? GetLobbyCodeFromUrl()
+    {
+        if (OperatingSystem.IsBrowser())
+        {
+            return GetQueryCode();
+        }
+        return null;
+    }
+
     public static Task<string?> ScanQrCodeAsync()
     {
         if (OperatingSystem.IsBrowser())
         {
-            return ScanQrCode();
+            return ScanQrJs();
         }
         return Task.FromResult<string?>(null);
     }
@@ -314,6 +323,10 @@ public static partial class BrowserInput
     private static partial string? Prompt(string message, string defaultValue);
 
     [SupportedOSPlatform("browser")]
-    [JSImport("globalThis.scanQrCode")]
-    private static partial Task<string?> ScanQrCode();
+    [JSImport("globalThis.getLobbyCodeFromUrl")]
+    private static partial string? GetQueryCode();
+
+    [SupportedOSPlatform("browser")]
+    [JSImport("globalThis.scanLobbyQrCode")]
+    private static partial Task<string?> ScanQrJs();
 }

@@ -23,7 +23,12 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="Plugin.Scanner" />
+    <PackageReference Include="Plugin.Scanner.Android" />
+    <PackageReference Include="Plugin.Scanner.Avalonia" />
     <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
+    <PackageReference Include="Xamarin.AndroidX.Core.Core.Ktx" ExcludeAssets="all" />
+    <PackageReference Include="Xamarin.AndroidX.Compose.Runtime.Annotation.Jvm" ExcludeAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

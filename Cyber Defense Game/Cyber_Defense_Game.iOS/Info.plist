@@ -4,6 +4,8 @@
 <dict>
 	<key>CFBundleDisplayName</key>
 	<string>AvaloniaTest</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Camera access is needed to scan QR codes to join a lobby.</string>
 	<key>CFBundleIdentifier</key>
 	<string>companyName.AvaloniaTest</string>
 	<key>CFBundleShortVersionString</key>
