@@ -1,15 +1,52 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Cyber_Defense_Game.Views.MenuView">
-    <StackPanel Orientation="Horizontal" Spacing="40"
-                HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Button Content="HOST" Width="160" Height="60" FontSize="20"
-                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                Click="Host_Click" />
-        <Button Content="JOIN" Width="160" Height="60" FontSize="20"
-                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                Click="Join_Click" />
-        <Button Content="Create Question" Click="CreateQuestion_Click" />
+     <Grid>
+        <StackPanel Orientation="Horizontal"
+                    Spacing="24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <Button Content="HOST"
+                    Width="250"
+                    Height="85"
+                    Background="#E6111B2E"
+                    BorderBrush="#4FC3F7"
+                    BorderThickness="2"
+                    Foreground="White"
+                    FontSize="26"
+                    FontWeight="Bold"
+                    CornerRadius="14"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Click="Host_Click" />
 
-    </StackPanel>
+            <Button Content="JOIN"
+                    Width="250"
+                    Height="85"
+                    Background="#E6111B2E"
+                    BorderBrush="#4FC3F7"
+                    BorderThickness="2"
+                    Foreground="White"
+                    FontSize="26"
+                    FontWeight="Bold"
+                    CornerRadius="14"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Click="Join_Click" />
+
+            <Button Content="Create Question"
+                    Width="250"
+                    Height="85"
+                    Background="#E6111B2E"
+                    BorderBrush="#4FC3F7"
+                    BorderThickness="2"
+                    Foreground="White"
+                    FontSize="23"
+                    FontWeight="Bold"
+                    CornerRadius="14"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Click="CreateQuestion_Click" />
+        </StackPanel>
+    </Grid>
 </UserControl>

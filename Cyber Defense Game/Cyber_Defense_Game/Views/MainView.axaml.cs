@@ -31,8 +31,13 @@ public partial class MainView : UserControl
 
         if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS())
         {
-            ContentHost.Width = 850;
-            ContentHost.Height = 480;
+            SizeChanged += (_, e) =>
+            {
+                if (e.NewSize.Width <= 0 || e.NewSize.Height <= 0) return;
+                bool isPortrait = e.NewSize.Height > e.NewSize.Width;
+                ContentHost.Width = isPortrait ? 420 : 850;
+                ContentHost.Height = isPortrait ? 760 : 480;
+            };
         }
         else
         {

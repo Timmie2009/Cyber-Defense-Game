@@ -16,9 +16,20 @@ public partial class PlayerAnswerView : UserControl
     public PlayerAnswerView()
     {
         InitializeComponent();
+
+        SizeChanged += (_, e) => UpdateGridOrientation(e.NewSize.Width, e.NewSize.Height);
     }
 
     public PlayerAnswerView(MainView main) : this() => _main = main;
+
+    private void UpdateGridOrientation(double width, double height)
+    {
+        if (width <= 0 || height <= 0) return;
+
+        bool isPortrait = height > width;
+        AnswerGrid.Rows = isPortrait ? 4 : 2;
+        AnswerGrid.Columns = isPortrait ? 1 : 2;
+    }
 
     private void ResetButtons()
     {
@@ -109,6 +120,7 @@ public partial class PlayerAnswerView : UserControl
         GameConnection.RoundEnded -= OnRoundEnded;
         GameConnection.RoundEnded += OnRoundEnded;
 
+        UpdateGridOrientation(Bounds.Width, Bounds.Height);
         ResetButtons();
         var current = QuestionStore.GetCurrentQuestion();
         StatusText.Text = $"[{current.Difficulty}] {current.Title} - Pick an answer!";
