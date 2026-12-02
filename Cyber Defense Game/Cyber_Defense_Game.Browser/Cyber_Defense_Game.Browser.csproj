@@ -17,7 +17,12 @@
   <PropertyGroup>
     <UseSystemResourceKeys>false</UseSystemResourceKeys>
   </PropertyGroup>
-
+  <PropertyGroup>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <WasmEnableWebcil>true</WasmEnableWebcil>
+    <CompressionEnabled>true</CompressionEnabled>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Cyber_Defense_Game\Cyber_Defense_Game.csproj" />
   </ItemGroup>
