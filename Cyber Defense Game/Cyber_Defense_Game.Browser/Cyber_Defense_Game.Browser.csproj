@@ -16,12 +16,13 @@
 
   <PropertyGroup>
     <WasmBuildNative>true</WasmBuildNative>
+    <WasmEnableICU>false</WasmEnableICU>
     <InvariantGlobalization>true</InvariantGlobalization>
     <UseSystemResourceKeys>false</UseSystemResourceKeys>
   </PropertyGroup>
   <PropertyGroup>
     <PublishTrimmed>true</PublishTrimmed>
-    <TrimMode>partial</TrimMode>
+    <TrimMode>full</TrimMode>
     <WasmEnableWebcil>true</WasmEnableWebcil>
     <CompressionEnabled>true</CompressionEnabled>
   </PropertyGroup>
@@ -37,5 +38,6 @@
     <Folder Include="wwwroot\audio\" />
   </ItemGroup>
 </Project>
+
 
 
