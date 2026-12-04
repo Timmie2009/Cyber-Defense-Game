@@ -31,7 +31,10 @@ public partial class JoinView : UserControl
         {
             string digitsOnly = new string((CodeInput.Text ?? string.Empty).Where(char.IsAsciiDigit).Take(6).ToArray());
             if (CodeInput.Text != digitsOnly)
+            {
                 CodeInput.Text = digitsOnly;
+                CodeInput.CaretIndex = digitsOnly.Length;
+            }
             _enteredCode = digitsOnly;
         };
 
