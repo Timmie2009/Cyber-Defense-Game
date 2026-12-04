@@ -40,7 +40,7 @@
             </Border>
 
             <!-- 6-Digit Lobby Code + Scan QR Code -->
-            <Grid ColumnDefinitions="*,Auto">
+            <Grid x:Name="JoinCodePanel" ColumnDefinitions="*,Auto">
                 <TextBox x:Name="CodeInput"
                          Grid.Column="0"
                          Height="62"
@@ -102,50 +102,16 @@
                        TextAlignment="Center" />
 
             <!-- Lobby Image Controls -->
-            <UniformGrid x:Name="LobbyControlsPanel"
+            <StackPanel x:Name="LobbyControlsPanel"
                          IsVisible="False"
-                         Rows="1"
-                         Columns="3"
-                         Margin="0,4,0,0">
-                <Button x:Name="Image1Button"
-                        Content="Image 1"
-                        Height="50"
-                        Margin="0,0,6,0"
-                        BorderThickness="2"
-                        FontSize="16"
-                        FontWeight="Bold"
-                        CornerRadius="12"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center"
-                        VerticalContentAlignment="Center"
-                        Click="Image1_Click" />
-
-                <Button x:Name="Image2Button"
-                        Content="Image 2"
-                        Height="50"
-                        Margin="3,0,3,0"
-                        BorderThickness="2"
-                        FontSize="16"
-                        FontWeight="Bold"
-                        CornerRadius="12"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center"
-                        VerticalContentAlignment="Center"
-                        Click="Image2_Click" />
-
-                <Button x:Name="Image3Button"
-                        Content="Image 3"
-                        Height="50"
-                        Margin="6,0,0,0"
-                        BorderThickness="2"
-                        FontSize="16"
-                        FontWeight="Bold"
-                        CornerRadius="12"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center"
-                        VerticalContentAlignment="Center"
-                        Click="Image3_Click" />
-            </UniformGrid>
+                         Margin="0,4,0,0" Spacing="8">
+                <TextBlock Text="Choose lobby image" Foreground="White" HorizontalAlignment="Center" />
+                <ComboBox HorizontalAlignment="Stretch" PlaceholderText="Select image" SelectionChanged="ImageSelection_Changed">
+                    <ComboBoxItem Content="Image 1" />
+                    <ComboBoxItem Content="Image 2" />
+                    <ComboBoxItem Content="Image 3" />
+                </ComboBox>
+            </StackPanel>
 
             <Button x:Name="FlappyButton" Content="Play Flappy Feather" IsVisible="False"
                     HorizontalAlignment="Center" Padding="20,12" Click="Flappy_Click" />

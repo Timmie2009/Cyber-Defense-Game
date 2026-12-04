@@ -183,6 +183,9 @@ public partial class JoinView : UserControl
             }
 
             StatusText.Text = $"Joined lobby {code} as {name}! Waiting for host to start...";
+            JoinCodePanel.IsVisible = false;
+            NameInput.IsVisible = false;
+            SubmitNameButton.IsVisible = false;
             LobbyControlsPanel.IsVisible = true;
             FlappyButton.IsVisible = true;
             CodeInput.IsEnabled = false;
@@ -195,35 +198,12 @@ public partial class JoinView : UserControl
         }
     }
 
-    private async void Image1_Click(object? sender, RoutedEventArgs e)
+    private async void ImageSelection_Changed(object? sender, SelectionChangedEventArgs e)
     {
         try
         {
-            await GameConnection.ChangeImageAsync(1);
-        }
-        catch (Exception ex)
-        {
-            StatusText.Text = $"Image error: {ex.Message}";
-        }
-    }
-
-    private async void Image2_Click(object? sender, RoutedEventArgs e)
-    {
-        try
-        {
-            await GameConnection.ChangeImageAsync(2);
-        }
-        catch (Exception ex)
-        {
-            StatusText.Text = $"Image error: {ex.Message}";
-        }
-    }
-
-    private async void Image3_Click(object? sender, RoutedEventArgs e)
-    {
-        try
-        {
-            await GameConnection.ChangeImageAsync(3);
+            if (sender is ComboBox box && box.SelectedIndex >= 0)
+                await GameConnection.ChangeImageAsync(box.SelectedIndex + 1);
         }
         catch (Exception ex)
         {
