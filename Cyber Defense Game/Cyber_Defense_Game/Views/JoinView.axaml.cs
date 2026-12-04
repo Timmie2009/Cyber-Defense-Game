@@ -16,6 +16,7 @@ public partial class JoinView : UserControl
     public JoinView()
     {
         InitializeComponent();
+        DetachedFromVisualTree += (_, _) => CloseFlappy();
 
         if (!string.IsNullOrWhiteSpace(GameConnection.PendingJoinCode))
         {
@@ -173,10 +174,17 @@ public partial class JoinView : UserControl
         try
         {
             await GameConnection.ConnectAsync("https://ts.net");
-            await GameConnection.JoinLobbyAsync(code, name);
+            bool joined = await GameConnection.JoinLobbyAsync(code, name);
+            if (!joined)
+            {
+                SubmitNameButton.IsEnabled = true;
+                StatusText.Text = "Lobby niet gevonden of niet meer actief. Controleer de code en probeer opnieuw.";
+                return;
+            }
 
             StatusText.Text = $"Joined lobby {code} as {name}! Waiting for host to start...";
             LobbyControlsPanel.IsVisible = true;
+            FlappyButton.IsVisible = true;
             CodeInput.IsEnabled = false;
             NameInput.IsEnabled = false;
         }
@@ -226,5 +234,24 @@ public partial class JoinView : UserControl
     private void Back_Click(object? sender, RoutedEventArgs e)
     {
         _main?.ShowMenu();
+    }
+
+    private void Flappy_Click(object? sender, RoutedEventArgs e)
+    {
+        if (OperatingSystem.IsBrowser()) BrowserFlappy.OpenSafe();
+        else
+        {
+            FlappyHost.Content = new FlappyNative();
+            FlappyPanel.IsVisible = true;
+        }
+    }
+
+    private void CloseFlappy_Click(object? sender, RoutedEventArgs e) => CloseFlappy();
+    private void CloseFlappy()
+    {
+        BrowserFlappy.CloseSafe();
+        if (FlappyHost.Content is FlappyNative game) game.Stop();
+        FlappyHost.Content = null;
+        FlappyPanel.IsVisible = false;
     }
 }

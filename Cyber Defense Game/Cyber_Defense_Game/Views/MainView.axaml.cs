@@ -272,6 +272,20 @@ public partial class MainView : UserControl
     }
 }
 
+public static partial class BrowserFlappy
+{
+    public static void OpenSafe() { if (OperatingSystem.IsBrowser()) Open(); }
+    public static void CloseSafe() { if (OperatingSystem.IsBrowser()) Close(); }
+
+    [SupportedOSPlatform("browser")]
+    [JSImport("globalThis.openFlappyFeather")]
+    private static partial void Open();
+
+    [SupportedOSPlatform("browser")]
+    [JSImport("globalThis.closeFlappyFeather")]
+    private static partial void Close();
+}
+
 public static partial class BrowserMusic
 {
     public static void PlayEffectSafe(string effect)

@@ -19,6 +19,7 @@
         <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#90A4AE" />
     </UserControl.Resources>
 
+    <Grid>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel HorizontalAlignment="Stretch"
                     VerticalAlignment="Center"
@@ -146,6 +147,9 @@
                         Click="Image3_Click" />
             </UniformGrid>
 
+            <Button x:Name="FlappyButton" Content="Play Flappy Feather" IsVisible="False"
+                    HorizontalAlignment="Center" Padding="20,12" Click="Flappy_Click" />
+
             <!-- Back Button -->
             <Button x:Name="BackButton"
                     Content="Back"
@@ -161,4 +165,9 @@
                     Click="Back_Click" />
         </StackPanel>
     </ScrollViewer>
+    <Grid x:Name="FlappyPanel" IsVisible="False" Background="#10264d" RowDefinitions="Auto,*">
+        <Button Content="Terug naar lobby" HorizontalAlignment="Center" Padding="20,10" Click="CloseFlappy_Click" />
+        <ContentControl x:Name="FlappyHost" Grid.Row="1" />
+    </Grid>
+    </Grid>
 </UserControl>

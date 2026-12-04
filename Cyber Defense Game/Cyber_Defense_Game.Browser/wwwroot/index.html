@@ -145,5 +145,24 @@
                     window.currentTrackSrc = "";
                 };
     </script>
+    <script>
+        window.closeFlappyFeather = () => document.getElementById('flappy-lobby-overlay')?.remove();
+        window.openFlappyFeather = () => {
+            if (document.getElementById('flappy-lobby-overlay')) return;
+            const overlay = document.createElement('div');
+            overlay.id = 'flappy-lobby-overlay';
+            Object.assign(overlay.style, { position: 'fixed', inset: '0', zIndex: '2147483647', background: '#10264d', display: 'flex', flexDirection: 'column' });
+            const close = document.createElement('button');
+            close.textContent = 'Terug naar lobby';
+            Object.assign(close.style, { padding: '12px', fontSize: '16px', cursor: 'pointer' });
+            close.onclick = window.closeFlappyFeather;
+            const frame = document.createElement('iframe');
+            frame.src = './flappy-feather/index.html';
+            frame.title = 'Flappy Feather';
+            Object.assign(frame.style, { border: '0', width: '100%', flex: '1' });
+            overlay.append(close, frame);
+            document.body.appendChild(overlay);
+        };
+    </script>
 </body>
 </html>
