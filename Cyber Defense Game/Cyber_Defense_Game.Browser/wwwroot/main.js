@@ -179,7 +179,41 @@ const dotnetRuntime = await dotnet
     .create();
 
 const config = dotnetRuntime.getConfig();
+<<<<<<< Updated upstream
 
 await dotnetRuntime.runMain(config.mainAssemblyName, [globalThis.location.href]);
 
 
+=======
+const sharedExports = await dotnetRuntime.getAssemblyExports("Cyber_Defense_Game");
+
+// Sync mobile soft-keyboard input 1:1 with the focused Avalonia TextBox without duplication
+if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    let lastSent = null;
+
+    document.addEventListener('focusin', function (e) {
+        const target = e.target;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+            lastSent = target.value ?? '';
+        }
+    }, true);
+
+    document.addEventListener('input', function (e) {
+        if (!e.isTrusted) return; // Ignore programmatic value resets from Avalonia
+        const target = e.target;
+        if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
+
+        const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
+        if (!bridge) return;
+
+        const current = target.value ?? '';
+        if (current === lastSent) return;
+        lastSent = current;
+
+        bridge.OnMobileSetText(current);
+    }, true);
+}
+
+await dotnetRuntime.runMain(config.mainAssemblyName, [globalThis.location.href]);
+
+>>>>>>> Stashed changes

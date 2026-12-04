@@ -49,6 +49,24 @@ public partial class MainView : UserControl
         Loaded += MainView_Loaded;
     }
 
+<<<<<<< Updated upstream
+=======
+    internal static void HandleMobileSetText(string fullText)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (_focusedTextBox == null || !_focusedTextBox.IsEnabled || _focusedTextBox.IsReadOnly)
+                return;
+
+            if (_focusedTextBox.Text != fullText)
+            {
+                _focusedTextBox.Text = fullText;
+                _focusedTextBox.CaretIndex = fullText.Length;
+            }
+        });
+    }
+
+>>>>>>> Stashed changes
     private void OnGameStarted()
     {
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
@@ -324,6 +342,16 @@ public static partial class BrowserInput
     }
 
     [SupportedOSPlatform("browser")]
+<<<<<<< Updated upstream
+=======
+    [JSExport]
+
+    public static void OnMobileSetText(string fullText)
+    {
+        MainView.HandleMobileSetText(fullText);
+    }
+    [SupportedOSPlatform("browser")]
+>>>>>>> Stashed changes
     [JSImport("globalThis.prompt")]
     private static partial string? Prompt(string message, string defaultValue);
 
