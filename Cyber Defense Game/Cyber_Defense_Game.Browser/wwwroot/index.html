@@ -144,6 +144,7 @@
             label.textContent = isCode ? '6-digit lobby code' : 'Your name';
             const input = document.createElement('input');
             input.type = 'text';
+            input.autofocus = true;
             input.inputMode = isCode ? 'numeric' : 'text';
             input.autocomplete = isCode ? 'off' : 'name';
             input.value = isCode ? initial.replace(/[^0-9]/g, '').slice(0, 6) : initial;
@@ -151,20 +152,34 @@
                 input.maxLength = 6;
                 input.addEventListener('input', () => { input.value = input.value.replace(/[^0-9]/g, '').slice(0, 6); });
             }
-            Object.assign(input.style, { display: 'block', boxSizing: 'border-box', width: '100%', fontSize: '20px', margin: '12px 0', padding: '12px' });
+            Object.assign(input.style, { display: 'block', boxSizing: 'border-box', width: '100%', fontSize: '20px', margin: '12px 0', padding: '12px', backgroundColor: '#ffffff', color: '#111827', caretColor: '#111827', opacity: '1', border: '2px solid #4fc3f7', borderRadius: '8px', WebkitTextFillColor: '#111827' });
             label.appendChild(input);
             const save = document.createElement('button');
             save.type = 'submit'; save.textContent = 'Confirm';
             const cancel = document.createElement('button');
             cancel.type = 'button'; cancel.textContent = 'Cancel';
             for (const button of [save, cancel]) Object.assign(button.style, { fontSize: '16px', padding: '10px', marginRight: '8px' });
-            const focusOnRelease = () => { if (overlay.isConnected) input.focus(); };
-            const close = value => { window.removeEventListener('pointerup', focusOnRelease, true); overlay.remove(); resolve(value); };
+            let focusTimer;
+            const removeFocusHandlers = () => {
+                window.removeEventListener('pointerup', focusOnRelease, true);
+                window.removeEventListener('touchend', focusOnRelease, true);
+                clearTimeout(focusTimer);
+            };
+            const focusOnRelease = event => {
+                if (!overlay.isConnected || overlay.contains(event.target)) return;
+                removeFocusHandlers();
+                if (event.cancelable) event.preventDefault();
+                event.stopImmediatePropagation();
+                input.focus({ preventScroll: true });
+            };
+            const close = value => { removeFocusHandlers(); overlay.remove(); resolve(value); };
             form.addEventListener('submit', event => { event.preventDefault(); close(input.value); });
             cancel.addEventListener('click', () => close(null));
             form.append(label, save, cancel); overlay.appendChild(form); document.body.appendChild(overlay);
             input.focus();
-            window.addEventListener('pointerup', focusOnRelease, { capture: true, once: true });
+            window.addEventListener('pointerup', focusOnRelease, { capture: true, passive: false });
+            window.addEventListener('touchend', focusOnRelease, { capture: true, passive: false });
+            focusTimer = setTimeout(removeFocusHandlers, 1000);
         });
         window.getCyberPageUrl = () => window.location.href;
         window.closeFlappyFeather = () => document.getElementById('flappy-lobby-overlay')?.remove();
