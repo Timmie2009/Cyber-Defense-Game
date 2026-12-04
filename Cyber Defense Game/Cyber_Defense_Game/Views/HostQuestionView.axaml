@@ -10,7 +10,7 @@
             <Grid HorizontalAlignment="Left"
                   VerticalAlignment="Top"
                   MaxWidth="280">
-                <Image x:Name="ScoreBackground"
+                <Image Source="avares://Cyber_Defense_Game/Assets/cyberpunk-knop-zwart-hd.png"
                        Stretch="Uniform"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center" />
@@ -98,8 +98,8 @@
         <!-- 4 Cyberpunk Answer Buttons (Always full size, results appear inside each button) -->
         <UniformGrid Rows="2" Columns="2" Margin="20,5,20,5">
             <!-- A: Red -->
-            <Grid x:Name="OptionABorder" Margin="10" Background="#771C1C">
-                <Image x:Name="OptionAImage"
+            <Grid x:Name="OptionABorder" Margin="10">
+                <Image Source="avares://Cyber_Defense_Game/Assets/cyberpunk-knop-rood-hd.png"
                        Stretch="Uniform"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center" />
@@ -123,8 +123,8 @@
             </Grid>
 
             <!-- B: Green -->
-            <Grid x:Name="OptionBBorder" Margin="10" Background="#195127">
-                <Image x:Name="OptionBImage"
+            <Grid x:Name="OptionBBorder" Margin="10">
+                <Image Source="avares://Cyber_Defense_Game/Assets/cyberpunk-knop-groen-hd.png"
                        Stretch="Uniform"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center" />
@@ -148,8 +148,8 @@
             </Grid>
 
             <!-- C: Blue -->
-            <Grid x:Name="OptionCBorder" Margin="10" Background="#173C70">
-                <Image x:Name="OptionCImage"
+            <Grid x:Name="OptionCBorder" Margin="10">
+                <Image Source="avares://Cyber_Defense_Game/Assets/cyberpunk-knop-blauw-hd.png"
                        Stretch="Uniform"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center" />
@@ -173,8 +173,8 @@
             </Grid>
 
             <!-- D: White -->
-            <Grid x:Name="OptionDBorder" Margin="10" Background="#4D5965">
-                <Image x:Name="OptionDImage"
+            <Grid x:Name="OptionDBorder" Margin="10">
+                <Image Source="avares://Cyber_Defense_Game/Assets/cyberpunk-knop-wit-hd.png"
                        Stretch="Uniform"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center" />

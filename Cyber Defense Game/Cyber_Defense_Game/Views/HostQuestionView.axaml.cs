@@ -26,7 +26,6 @@ public partial class HostQuestionView : UserControl
 
         Loaded += (_, _) =>
         {
-            _ = LoadHostImagesAsync();
             _attachedTopLevel = TopLevel.GetTopLevel(this);
             _attachedTopLevel?.AddHandler(KeyDownEvent, OnHostKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
         };
@@ -39,26 +38,6 @@ public partial class HostQuestionView : UserControl
     }
 
     public HostQuestionView(MainView main) : this() => _main = main;
-
-    private async Task LoadHostImagesAsync()
-    {
-        string[] names = { "zwart", "rood", "groen", "blauw", "wit" };
-        Image[] targets = { ScoreBackground, OptionAImage, OptionBImage, OptionCImage, OptionDImage };
-        using var client = new System.Net.Http.HttpClient();
-        async Task LoadOne(int i)
-        {
-            try
-            {
-                string file = $"cyberpunk-knop-{names[i]}-hd.png";
-                using var stream = OperatingSystem.IsBrowser()
-                    ? new System.IO.MemoryStream(await client.GetByteArrayAsync(new Uri(new Uri(BrowserFlappy.PageUrl()), "host-images/" + file)))
-                    : Avalonia.Platform.AssetLoader.Open(new Uri("avares://Cyber_Defense_Game/Assets/" + file));
-                targets[i].Source = new Avalonia.Media.Imaging.Bitmap(stream);
-            }
-            catch (Exception ex) { Console.WriteLine($"Host image load failed: {ex.Message}"); }
-        }
-        await Task.WhenAll(Enumerable.Range(0, names.Length).Select(LoadOne));
-    }
 
     private async void OnHostKeyDown(object? sender, KeyEventArgs e)
     {

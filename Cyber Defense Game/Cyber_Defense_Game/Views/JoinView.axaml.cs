@@ -25,9 +25,9 @@ public partial class JoinView : UserControl
         {
             _enteredCode = GameConnection.PendingJoinCode;
             CodeInput.Text = _enteredCode;
-            JoinCodePanel.IsVisible = false;
-            StatusText.Text = $"Lobby {_enteredCode} selected. Enter your name to join.";
+            StatusText.Text = $"Lobby code {_enteredCode} loaded from QR code!";
             GameConnection.PendingJoinCode = string.Empty;
+            _ = AutoJoinAfterQrAsync(_enteredCode);
         }
 
         CodeInput.TextChanged += (_, _) =>

@@ -35,7 +35,6 @@
     <Content Include="..\Cyber_Defense_Game\Assets\Lose.png;..\Cyber_Defense_Game\Assets\Victory.png" Link="wwwroot\end-images\%(Filename)%(Extension)" />
     <Content Include="..\Cyber_Defense_Game\Assets\Goed quizstickers.png;..\Cyber_Defense_Game\Assets\Fout quizstickers.png" Link="wwwroot\result-images\%(Filename)%(Extension)" />
     <Content Include="..\Cyber_Defense_Game\Assets\Rood.png;..\Cyber_Defense_Game\Assets\Groen.png;..\Cyber_Defense_Game\Assets\Blauw.png;..\Cyber_Defense_Game\Assets\Wit.png" Link="wwwroot\answer-images\%(Filename)%(Extension)" />
-    <Content Include="..\Cyber_Defense_Game\Assets\cyberpunk-knop-zwart-hd.png;..\Cyber_Defense_Game\Assets\cyberpunk-knop-rood-hd.png;..\Cyber_Defense_Game\Assets\cyberpunk-knop-groen-hd.png;..\Cyber_Defense_Game\Assets\cyberpunk-knop-blauw-hd.png;..\Cyber_Defense_Game\Assets\cyberpunk-knop-wit-hd.png" Link="wwwroot\host-images\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
