@@ -274,6 +274,9 @@ public partial class MainView : UserControl
 
 public static partial class BrowserFlappy
 {
+    [SupportedOSPlatform("browser")]
+    [JSImport("globalThis.getCyberPageUrl")]
+    public static partial string PageUrl();
     public static void OpenSafe() { if (OperatingSystem.IsBrowser()) Open(); }
     public static void CloseSafe() { if (OperatingSystem.IsBrowser()) Close(); }
 

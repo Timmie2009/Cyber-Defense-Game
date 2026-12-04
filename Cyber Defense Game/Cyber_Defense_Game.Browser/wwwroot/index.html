@@ -148,6 +148,7 @@
                 };
     </script>
     <script>
+        window.getCyberPageUrl = () => window.location.href;
         window.closeFlappyFeather = () => document.getElementById('flappy-lobby-overlay')?.remove();
         window.openFlappyFeather = () => {
             if (document.getElementById('flappy-lobby-overlay')) return;

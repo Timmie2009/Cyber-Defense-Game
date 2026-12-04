@@ -116,11 +116,23 @@ public partial class HostView : UserControl
         base.OnDetachedFromVisualTree(e);
     }
 
-    private void LoadImage()
+    private async void LoadImage()
     {
         try
         {
-            var uri = new Uri(GameState.GetImagePath(GameState.SelectedImage));
+            int selected = GameState.SelectedImage;
+            var uri = new Uri(GameState.GetImagePath(selected));
+            if (OperatingSystem.IsBrowser())
+            {
+                using var client = new System.Net.Http.HttpClient();
+                var name = Uri.UnescapeDataString(uri.Segments[^1]);
+                var bytes = await client.GetByteArrayAsync(new Uri(new Uri(BrowserFlappy.PageUrl()), "lobby-images/" + Uri.EscapeDataString(name)));
+                using var stream = new System.IO.MemoryStream(bytes);
+                var bitmap = new Bitmap(stream);
+                if (_lobbyOpen && selected == GameState.SelectedImage) DisplayImage.Source = bitmap;
+                else bitmap.Dispose();
+                return;
+            }
             if (AssetLoader.Exists(uri))
             {
                 using var stream = AssetLoader.Open(uri);

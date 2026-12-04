@@ -27,7 +27,11 @@
     <CompressionEnabled>true</CompressionEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Cyber_Defense_Game\Cyber_Defense_Game.csproj" />
+    <ProjectReference Include="..\Cyber_Defense_Game\Cyber_Defense_Game.csproj" AdditionalProperties="BrowserDeferredAssets=true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\Cyber_Defense_Game\Assets\Brorn2.png;..\Cyber_Defense_Game\Assets\Brorn3.png;..\Cyber_Defense_Game\Assets\FrikandelBjorn.png;..\Cyber_Defense_Game\Assets\website_in_aanbouw.png" Link="wwwroot\lobby-images\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
