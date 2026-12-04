@@ -35,13 +35,13 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
                 <StackPanel Spacing="14">
-                    <TextBlock Text="Beheerderswachtwoord"
+                    <TextBlock Text="Administrator password"
                                FontSize="24"
                                FontWeight="Bold"
                                Foreground="White"
                                HorizontalAlignment="Center" />
 
-                    <TextBlock Text="Voer het wachtwoord in om vragen te beheren:"
+                    <TextBlock Text="Enter the password to manage questions:"
                                FontSize="15"
                                Foreground="#B0BEC5"
                                TextWrapping="Wrap"
@@ -49,12 +49,12 @@
 
                     <TextBox x:Name="AdminPasswordBox"
                              PasswordChar="•"
-                             PlaceholderText="Wachtwoord..."
+                             PlaceholderText="Password..."
                              FontSize="20"
                              KeyDown="AdminPasswordBox_KeyDown" />
 
                     <TextBlock x:Name="PasswordErrorText"
-                               Text="Onjuist wachtwoord!"
+                               Text="Incorrect password!"
                                Foreground="#FF5252"
                                FontSize="15"
                                FontWeight="Bold"
@@ -62,7 +62,7 @@
                                IsVisible="False" />
 
                     <UniformGrid Rows="1" Columns="2" Margin="0,6,0,0">
-                        <Button Content="Annuleren"
+                        <Button Content="Cancel"
                                 Background="#455A64"
                                 Foreground="White"
                                 FontSize="18"
@@ -72,7 +72,7 @@
                                 HorizontalContentAlignment="Center"
                                 Click="CancelPassword_Click" />
 
-                        <Button Content="Bevestigen"
+                        <Button Content="Confirm"
                                 Background="#1E88E5"
                                 Foreground="White"
                                 FontSize="18"

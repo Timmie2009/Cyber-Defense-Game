@@ -1,36 +1,36 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#10264d" />
-    <meta name="description" content="Flappy Feather — een snelle, responsieve arcadegame." />
+    <meta name="description" content="Flappy Feather — a fast, responsive arcade game." />
     <title>Flappy Feather</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main class="game-shell" aria-label="Flappy Feather game">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="Flappy Feather opnieuw starten">FLAPPY <span>FEATHER</span></a>
-        <div class="score-card" aria-label="Beste score"><span>BEST</span><strong id="bestScore">0</strong></div>
+        <a class="brand" href="#" aria-label="Restart Flappy Feather">FLAPPY <span>FEATHER</span></a>
+        <div class="score-card" aria-label="Best score"><span>BEST</span><strong id="bestScore">0</strong></div>
       </header>
 
-      <section class="game-frame" aria-label="Gameveld">
-        <canvas id="game" aria-label="Flappy Feather spelcanvas"></canvas>
+      <section class="game-frame" aria-label="Game area">
+        <canvas id="game" aria-label="Flappy Feather game canvas"></canvas>
         <div class="hud" aria-live="polite">
           <output id="score" aria-label="Score">0</output>
         </div>
         <div id="overlay" class="overlay">
           <div class="overlay-card">
-            <p class="eyebrow">KLAAR VOOR DE VLUCHT?</p>
-            <h1 id="overlayTitle">Tik om te starten</h1>
-            <p id="overlayText">Raak het scherm aan, klik of druk op <kbd>spatie</kbd> om te flappen.</p>
-            <button id="startButton" type="button">Start spel</button>
+            <p class="eyebrow">READY TO FLY?</p>
+            <h1 id="overlayTitle">Tap to start</h1>
+            <p id="overlayText">Tap, click or press <kbd>space</kbd> to flap.</p>
+            <button id="startButton" type="button">Start game</button>
           </div>
         </div>
       </section>
 
-      <footer class="controls"><span>tik / klik</span><i></i><span>spatie</span><i></i><span>↑</span></footer>
+      <footer class="controls"><span>tap / click</span><i></i><span>space</span><i></i><span>↑</span></footer>
     </main>
     <script>
 (() => {
@@ -69,9 +69,9 @@
     if (state !== 'playing') return;
     state = 'over';
     if (score > best) { best = score; localStorage.setItem('flappy-feather-best', best); bestEl.textContent = best; }
-    title.textContent = score ? `Score: ${score}` : 'Probeer opnieuw';
-    copy.textContent = score >= best && score > 0 ? 'Nieuw persoonlijk record! Klaar voor nog een vlucht?' : 'Een tik, klik of spatie en je bent weer onderweg.';
-    startButton.textContent = 'Opnieuw spelen'; overlay.classList.remove('hidden');
+    title.textContent = score ? `Score: ${score}` : 'Try again';
+    copy.textContent = score >= best && score > 0 ? 'New personal best! Ready for another flight?' : 'Tap, click or press space to fly again.';
+    startButton.textContent = 'Play again'; overlay.classList.remove('hidden');
   }
   function addPipe() {
     const min = 65 * scale, max = H - cfg.ground * scale - cfg.gap * scale - min;

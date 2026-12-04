@@ -73,7 +73,7 @@ public sealed class FlappyNative : Control
         context.FillRectangle(Brushes.ForestGreen, new Rect(_pipe * w, 0, .12 * w, Math.Max(0, (_gap - .19) * h)));
         context.FillRectangle(Brushes.ForestGreen, new Rect(_pipe * w, (_gap + .19) * h, .12 * w, Math.Max(0, (1 - _gap - .19) * h)));
         context.DrawEllipse(Brushes.Gold, new Pen(Brushes.DarkOrange, 2), new Point(.25 * w, _bird * h), Math.Max(8, w * .035), Math.Max(8, w * .035));
-        var text = new FormattedText(_playing ? $"Score: {_score}" : $"Score: {_score} — tik of druk op spatie", System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 20, Brushes.White);
+        var text = new FormattedText(_playing ? $"Score: {_score}" : $"Score: {_score} — tap or press space", System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 20, Brushes.White);
         context.DrawText(text, new Point(12, 12));
     }
 }

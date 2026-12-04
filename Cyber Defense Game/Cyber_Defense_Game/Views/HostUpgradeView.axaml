@@ -123,7 +123,7 @@
                                FontWeight="Bold"
                                Foreground="#81C784"
                                HorizontalAlignment="Center" />
-                    <TextBlock Text="Koop geen upgrade en bewaar alle punten voor een duurdere power-up later."
+                    <TextBlock Text="Skip the upgrade and save your points for a more expensive power-up later."
                                FontSize="17"
                                Foreground="White"
                                TextWrapping="Wrap"

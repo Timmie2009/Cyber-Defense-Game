@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
     <title>Cyber Defense Game</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Doe mee met een Cyber Defense Game lobby via een 6-cijferige code of QR-code.">
+    <meta name="description" content="Join a Cyber Defense Game lobby using a six-digit code or QR code.">
     <link rel="icon" type="image/png" href="favicon-small.png">
     <link rel="preload" id="webassembly" />
     <script type="importmap"></script>
@@ -52,7 +52,7 @@
     <div id="out">
         <div id="loader">
             <h1 style="font-size:1.5rem;margin:0 0 8px 0;letter-spacing:1.5px;">CYBER DEFENSE GAME</h1>
-            <p style="margin:0;color:#90a4ae;font-size:0.95rem;">Spelomgeving laden...</p>
+            <p style="margin:0;color:#90a4ae;font-size:0.95rem;">Loading game...</p>
         </div>
     </div>
 
@@ -141,7 +141,7 @@
             const form = document.createElement('form');
             Object.assign(form.style, { background: '#11243d', border: '2px solid #4fc3f7', borderRadius: '14px', padding: '20px', width: 'min(100%, 400px)', color: 'white', fontFamily: 'sans-serif' });
             const label = document.createElement('label');
-            label.textContent = isCode ? '6-cijferige lobbycode' : 'Je naam';
+            label.textContent = isCode ? '6-digit lobby code' : 'Your name';
             const input = document.createElement('input');
             input.type = 'text';
             input.inputMode = isCode ? 'numeric' : 'text';
@@ -154,15 +154,17 @@
             Object.assign(input.style, { display: 'block', boxSizing: 'border-box', width: '100%', fontSize: '20px', margin: '12px 0', padding: '12px' });
             label.appendChild(input);
             const save = document.createElement('button');
-            save.type = 'submit'; save.textContent = 'Bevestigen';
+            save.type = 'submit'; save.textContent = 'Confirm';
             const cancel = document.createElement('button');
-            cancel.type = 'button'; cancel.textContent = 'Annuleren';
+            cancel.type = 'button'; cancel.textContent = 'Cancel';
             for (const button of [save, cancel]) Object.assign(button.style, { fontSize: '16px', padding: '10px', marginRight: '8px' });
-            const close = value => { overlay.remove(); resolve(value); };
+            const focusOnRelease = () => { if (overlay.isConnected) input.focus(); };
+            const close = value => { window.removeEventListener('pointerup', focusOnRelease, true); overlay.remove(); resolve(value); };
             form.addEventListener('submit', event => { event.preventDefault(); close(input.value); });
             cancel.addEventListener('click', () => close(null));
             form.append(label, save, cancel); overlay.appendChild(form); document.body.appendChild(overlay);
             input.focus();
+            window.addEventListener('pointerup', focusOnRelease, { capture: true, once: true });
         });
         window.getCyberPageUrl = () => window.location.href;
         window.closeFlappyFeather = () => document.getElementById('flappy-lobby-overlay')?.remove();
@@ -172,7 +174,7 @@
             overlay.id = 'flappy-lobby-overlay';
             Object.assign(overlay.style, { position: 'fixed', inset: '0', zIndex: '2147483647', background: '#10264d', display: 'flex', flexDirection: 'column' });
             const close = document.createElement('button');
-            close.textContent = 'Terug naar lobby';
+            close.textContent = 'Back to lobby';
             Object.assign(close.style, { padding: '12px', fontSize: '16px', cursor: 'pointer' });
             close.onclick = window.closeFlappyFeather;
             const frame = document.createElement('iframe');

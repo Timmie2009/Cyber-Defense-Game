@@ -15,7 +15,7 @@
         <Grid>
             <UniformGrid x:Name="AnswerGrid" Rows="2" Columns="2">
                 <Button x:Name="RedButton"
-                        Background="Transparent"
+                        Background="#B71C1C"
                         BorderThickness="0"
                         Padding="0"
                         Margin="10"
@@ -24,12 +24,12 @@
                         HorizontalContentAlignment="Stretch"
                         VerticalContentAlignment="Stretch"
                         Click="Red_Click">
-                    <Image Source="avares://Cyber_Defense_Game/Assets/Rood.png"
+                    <Image x:Name="RedImage"
                            Stretch="Uniform" />
                 </Button>
 
                 <Button x:Name="GreenButton"
-                        Background="Transparent"
+                        Background="#1B5E20"
                         BorderThickness="0"
                         Padding="0"
                         Margin="10"
@@ -38,12 +38,12 @@
                         HorizontalContentAlignment="Stretch"
                         VerticalContentAlignment="Stretch"
                         Click="Green_Click">
-                    <Image Source="avares://Cyber_Defense_Game/Assets/Groen.png"
+                    <Image x:Name="GreenImage"
                            Stretch="Uniform" />
                 </Button>
 
                 <Button x:Name="BlueButton"
-                        Background="Transparent"
+                        Background="#0D47A1"
                         BorderThickness="0"
                         Padding="0"
                         Margin="10"
@@ -52,12 +52,12 @@
                         HorizontalContentAlignment="Stretch"
                         VerticalContentAlignment="Stretch"
                         Click="Blue_Click">
-                    <Image Source="avares://Cyber_Defense_Game/Assets/Blauw.png"
+                    <Image x:Name="BlueImage"
                            Stretch="Uniform" />
                 </Button>
 
                 <Button x:Name="WhiteButton"
-                        Background="Transparent"
+                        Background="#ECEFF1"
                         BorderThickness="0"
                         Padding="0"
                         Margin="10"
@@ -66,7 +66,7 @@
                         HorizontalContentAlignment="Stretch"
                         VerticalContentAlignment="Stretch"
                         Click="White_Click">
-                    <Image Source="avares://Cyber_Defense_Game/Assets/Wit.png"
+                    <Image x:Name="WhiteImage"
                            Stretch="Uniform" />
                 </Button>
             </UniformGrid>

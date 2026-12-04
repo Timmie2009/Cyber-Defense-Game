@@ -209,7 +209,7 @@ public partial class JoinView : UserControl
             if (!joined)
             {
                 SubmitNameButton.IsEnabled = true;
-                StatusText.Text = "Lobby niet gevonden of niet meer actief. Controleer de code en probeer opnieuw.";
+                StatusText.Text = "Lobby not found or no longer active. Check the code and try again.";
                 return;
             }
 

@@ -195,7 +195,7 @@ public partial class MainView : UserControl
             }
             catch (Exception ex)
             {
-                PasswordErrorText.Text = $"Verbinding mislukt: {ex.Message}";
+                PasswordErrorText.Text = $"Connection failed: {ex.Message}";
                 PasswordErrorText.IsVisible = true;
                 return;
             }
@@ -206,7 +206,7 @@ public partial class MainView : UserControl
         }
         else
         {
-            PasswordErrorText.Text = "Onjuist wachtwoord!";
+            PasswordErrorText.Text = "Incorrect password!";
             PasswordErrorText.IsVisible = true;
             AdminPasswordBox.Text = string.Empty;
             AdminPasswordBox.Focus();

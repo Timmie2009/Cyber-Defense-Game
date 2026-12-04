@@ -168,7 +168,7 @@
 
         <!-- Flappy Feather overlay -->
         <Grid x:Name="FlappyPanel" IsVisible="False" Background="#10264d" RowDefinitions="Auto,*">
-            <Button Content="Terug naar lobby"
+            <Button Content="Back to lobby"
                     BorderThickness="2"
                     FontSize="18"
                     FontWeight="Bold"
