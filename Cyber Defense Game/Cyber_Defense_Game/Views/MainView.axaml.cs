@@ -13,7 +13,6 @@ public partial class MainView : UserControl
 {
     private const string AdminPassword = "cyber2026";
     public static string EnteredAdminPassword { get; private set; } = string.Empty;
-    private static TextBox? _focusedTextBox;
 
     static MainView()
     {
@@ -26,37 +25,12 @@ public partial class MainView : UserControl
                 BrowserMusic.PlayEffectSafe("ui_hover");
         });
 
-        InputElement.GotFocusEvent.AddClassHandler<TextBox>((tb, _) =>
-        {
-            _focusedTextBox = tb;
-        });
-
-        InputElement.LostFocusEvent.AddClassHandler<TextBox>((tb, _) =>
-        {
-            if (_focusedTextBox == tb)
-                _focusedTextBox = null;
-        });
     }
 
     public MainView()
     {
         InitializeComponent();
         ShowMenu();
-    }
-
-    internal static void HandleMobileSetText(string fullText)
-    {
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-        {
-            if (_focusedTextBox == null || !_focusedTextBox.IsEnabled || _focusedTextBox.IsReadOnly)
-                return;
-
-            if (_focusedTextBox.Text != fullText)
-            {
-                _focusedTextBox.Text = fullText;
-                _focusedTextBox.CaretIndex = fullText.Length;
-            }
-        });
     }
 
     private void OnGameStarted()
@@ -345,13 +319,6 @@ public static partial class BrowserInput
             return ScanQrJs();
         }
         return Task.FromResult<string?>(null);
-    }
-
-    [SupportedOSPlatform("browser")]
-    [JSExport]
-    public static void OnMobileSetText(string fullText)
-    {
-        MainView.HandleMobileSetText(fullText);
     }
 
     [SupportedOSPlatform("browser")]

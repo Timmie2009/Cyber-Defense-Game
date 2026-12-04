@@ -57,21 +57,6 @@
     </div>
 
     <script>
-                window.registerMobileInput = function (onText, onBackspace) {
-                    document.addEventListener('beforeinput', function (e) {
-                        const target = e.target;
-                        if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
-
-                        if (e.inputType === 'deleteContentBackward') {
-                            e.preventDefault();
-                            onBackspace();
-                        } else if (e.data && e.inputType.startsWith('insert')) {
-                            e.preventDefault();
-                            onText(e.data);
-                        }
-                    }, true);
-                };
-
                 window.currentQuizAudio = null;
                 window.currentTrackSrc = "";
 
