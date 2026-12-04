@@ -42,7 +42,6 @@ public partial class MainView : UserControl
     {
         InitializeComponent();
         ShowMenu();
-        Loaded += MainView_Loaded;
     }
 
     internal static void HandleMobileInputText(string text)
@@ -176,20 +175,6 @@ public partial class MainView : UserControl
         ContentHost.Content = new VictoryView(this);
     }
 
-    private async void MainView_Loaded(object? sender, RoutedEventArgs e)
-    {
-        Loaded -= MainView_Loaded;
-
-        try
-        {
-            await GameConnection.ConnectAsync(GameConnection.DefaultServerUrl);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Initial SignalR connect warning: {ex}");
-        }
-    }
-
     public void ShowMenu()
     {
         BrowserMusic.StopSafe();
@@ -240,12 +225,22 @@ public partial class MainView : UserControl
         }
     }
 
-    private void CheckAdminPassword()
+    private async void CheckAdminPassword()
     {
         string entered = AdminPasswordBox.Text?.Trim() ?? string.Empty;
 
         if (entered == AdminPassword)
         {
+            try
+            {
+                await GameConnection.ConnectAsync(GameConnection.DefaultServerUrl);
+            }
+            catch (Exception ex)
+            {
+                PasswordErrorText.Text = $"Verbinding mislukt: {ex.Message}";
+                PasswordErrorText.IsVisible = true;
+                return;
+            }
             EnteredAdminPassword = entered;
             PasswordOverlay.IsVisible = false;
             PasswordErrorText.IsVisible = false;
@@ -253,6 +248,7 @@ public partial class MainView : UserControl
         }
         else
         {
+            PasswordErrorText.Text = "Onjuist wachtwoord!";
             PasswordErrorText.IsVisible = true;
             AdminPasswordBox.Text = string.Empty;
             AdminPasswordBox.Focus();
