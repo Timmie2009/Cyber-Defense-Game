@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Input;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -17,9 +16,6 @@ public partial class JoinView : UserControl
     public JoinView()
     {
         InitializeComponent();
-        CodeInput.AddHandler(PointerPressedEvent, MobileCodeInput, RoutingStrategies.Tunnel);
-        NameInput.AddHandler(PointerPressedEvent, MobileNameInput, RoutingStrategies.Tunnel);
-        DetachedFromVisualTree += (_, _) => CloseFlappy();
 
         if (!string.IsNullOrWhiteSpace(GameConnection.PendingJoinCode))
         {
@@ -34,10 +30,7 @@ public partial class JoinView : UserControl
         {
             string digitsOnly = new string((CodeInput.Text ?? string.Empty).Where(char.IsAsciiDigit).Take(6).ToArray());
             if (CodeInput.Text != digitsOnly)
-            {
                 CodeInput.Text = digitsOnly;
-                CodeInput.CaretIndex = digitsOnly.Length;
-            }
             _enteredCode = digitsOnly;
         };
 
@@ -45,31 +38,6 @@ public partial class JoinView : UserControl
     }
 
     public JoinView(MainView main) : this() => _main = main;
-
-    private async void MobileCodeInput(object? sender, PointerPressedEventArgs e)
-    {
-        if (!OperatingSystem.IsBrowser() || e.Pointer.Type != PointerType.Touch || !CodeInput.IsEnabled) return;
-        e.Handled = true;
-        string? value = await BrowserInput.MobileEntryAsync("code", CodeInput.Text ?? "");
-        if (value != null)
-        {
-            string digits = new string(value.Where(char.IsAsciiDigit).Take(6).ToArray());
-            CodeInput.Text = digits;
-            _enteredCode = digits;
-        }
-    }
-
-    private async void MobileNameInput(object? sender, PointerPressedEventArgs e)
-    {
-        if (!OperatingSystem.IsBrowser() || e.Pointer.Type != PointerType.Touch || !NameInput.IsEnabled) return;
-        e.Handled = true;
-        string? value = await BrowserInput.MobileEntryAsync("name", NameInput.Text ?? "");
-        if (value != null)
-        {
-            NameInput.Text = value;
-            _enteredName = value;
-        }
-    }
 
     private async Task AutoJoinAfterQrAsync(string code)
     {
@@ -204,21 +172,11 @@ public partial class JoinView : UserControl
 
         try
         {
-            await GameConnection.ConnectAsync(GameConnection.DefaultServerUrl);
-            bool joined = await GameConnection.JoinLobbyAsync(code, name);
-            if (!joined)
-            {
-                SubmitNameButton.IsEnabled = true;
-                StatusText.Text = "Lobby not found or no longer active. Check the code and try again.";
-                return;
-            }
+            await GameConnection.ConnectAsync("https://ts.net");
+            await GameConnection.JoinLobbyAsync(code, name);
 
             StatusText.Text = $"Joined lobby {code} as {name}! Waiting for host to start...";
-            JoinCodePanel.IsVisible = false;
-            NameInput.IsVisible = false;
-            SubmitNameButton.IsVisible = false;
             LobbyControlsPanel.IsVisible = true;
-            FlappyButton.IsVisible = true;
             CodeInput.IsEnabled = false;
             NameInput.IsEnabled = false;
         }
@@ -229,12 +187,35 @@ public partial class JoinView : UserControl
         }
     }
 
-    private async void ImageSelection_Changed(object? sender, SelectionChangedEventArgs e)
+    private async void Image1_Click(object? sender, RoutedEventArgs e)
     {
         try
         {
-            if (sender is ComboBox box && box.SelectedIndex >= 0)
-                await GameConnection.ChangeImageAsync(box.SelectedIndex + 1);
+            await GameConnection.ChangeImageAsync(1);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Image error: {ex.Message}";
+        }
+    }
+
+    private async void Image2_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await GameConnection.ChangeImageAsync(2);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Image error: {ex.Message}";
+        }
+    }
+
+    private async void Image3_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await GameConnection.ChangeImageAsync(3);
         }
         catch (Exception ex)
         {
@@ -245,24 +226,5 @@ public partial class JoinView : UserControl
     private void Back_Click(object? sender, RoutedEventArgs e)
     {
         _main?.ShowMenu();
-    }
-
-    private void Flappy_Click(object? sender, RoutedEventArgs e)
-    {
-        if (OperatingSystem.IsBrowser()) BrowserFlappy.OpenSafe();
-        else
-        {
-            FlappyHost.Content = new FlappyNative();
-            FlappyPanel.IsVisible = true;
-        }
-    }
-
-    private void CloseFlappy_Click(object? sender, RoutedEventArgs e) => CloseFlappy();
-    private void CloseFlappy()
-    {
-        BrowserFlappy.CloseSafe();
-        if (FlappyHost.Content is FlappyNative game) game.Stop();
-        FlappyHost.Content = null;
-        FlappyPanel.IsVisible = false;
     }
 }

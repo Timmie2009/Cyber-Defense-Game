@@ -120,7 +120,7 @@ public class GameHub : Hub
     public async Task SaveQuestion(QuizQuestion question, string password)
     {
         if (password != AdminPassword)
-            throw new HubException("Incorrect administrator password.");
+            throw new HubException("Onjuist beheerderswachtwoord.");
 
         SaveQuestionFile(question);
         await Clients.All.SendAsync("QuestionSaved", question);
@@ -129,7 +129,7 @@ public class GameHub : Hub
     public async Task DeleteQuestion(string questionName, string password)
     {
         if (password != AdminPassword)
-            throw new HubException("Incorrect administrator password.");
+            throw new HubException("Onjuist beheerderswachtwoord.");
 
         lock (FileLock)
         {

@@ -36,6 +36,7 @@ export function stopHostMusic() {
     }
 }
 
+
 globalThis.getLobbyCodeFromUrl = function () {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
@@ -172,11 +173,13 @@ globalThis.scanLobbyQrCode = async function () {
         return result && result.data ? result.data : "";
     }
 };
-
 const dotnetRuntime = await dotnet
     .withDiagnosticTracing(false)
     .withApplicationArgumentsFromQuery()
     .create();
 
 const config = dotnetRuntime.getConfig();
+
 await dotnetRuntime.runMain(config.mainAssemblyName, [globalThis.location.href]);
+
+

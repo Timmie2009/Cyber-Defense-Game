@@ -4,7 +4,6 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using System;
-using System.Threading.Tasks;
 
 namespace Cyber_Defense_Game.Views;
 
@@ -13,10 +12,6 @@ public partial class PlayerAnswerView : UserControl
     private readonly MainView? _main;
     private bool _hasAnswered;
     private int _selectedAnswerIndex = -1;
-    private int _imageGeneration;
-    private static readonly System.Net.Http.HttpClient ImageClient = new();
-    private readonly Bitmap?[] _answerImages = new Bitmap?[4];
-    private static readonly string[] AnswerFiles = { "Rood.png", "Groen.png", "Blauw.png", "Wit.png" };
 
     public PlayerAnswerView()
     {
@@ -63,7 +58,6 @@ public partial class PlayerAnswerView : UserControl
 
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
-            _imageGeneration++;
             _hasAnswered = false;
             _selectedAnswerIndex = -1;
             SelectedImage.IsVisible = false;
@@ -93,22 +87,18 @@ public partial class PlayerAnswerView : UserControl
             ? "avares://Cyber_Defense_Game/Assets/Goed%20quizstickers.png"
             : "avares://Cyber_Defense_Game/Assets/Fout%20quizstickers.png";
 
-        Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
-            int generation = ++_imageGeneration;
             try
             {
+                using var stream = AssetLoader.Open(new Uri(resultAsset));
+                SelectedImage.Source = new Bitmap(stream);
                 AnswerGrid.IsVisible = false;
+                SelectedImage.IsVisible = true;
+
                 StatusText.Text = isCorrect
                     ? "Correct! 🎉"
                     : _hasAnswered ? "Wrong! ❌" : "Time's up! ❌";
-                using var stream = OperatingSystem.IsBrowser()
-                    ? new System.IO.MemoryStream(await new System.Net.Http.HttpClient().GetByteArrayAsync(new Uri(new Uri(BrowserFlappy.PageUrl()), "result-images/" + (isCorrect ? "Goed%20quizstickers.png" : "Fout%20quizstickers.png"))))
-                    : AssetLoader.Open(new Uri(resultAsset));
-                var bitmap = new Bitmap(stream);
-                if (generation != _imageGeneration) { bitmap.Dispose(); return; }
-                SelectedImage.Source = bitmap;
-                SelectedImage.IsVisible = true;
             }
             catch (Exception ex)
             {
@@ -131,7 +121,6 @@ public partial class PlayerAnswerView : UserControl
         GameConnection.RoundEnded += OnRoundEnded;
 
         UpdateGridOrientation(Bounds.Width, Bounds.Height);
-        _ = LoadAnswerImagesAsync();
         ResetButtons();
         var current = QuestionStore.GetCurrentQuestion();
         StatusText.Text = $"[{current.Difficulty}] {current.Title} - Pick an answer!";
@@ -144,7 +133,6 @@ public partial class PlayerAnswerView : UserControl
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _imageGeneration++;
         QuestionStore.QuestionLoaded -= OnQuestionLoaded;
         GameConnection.OptionEliminated -= OnOptionEliminated;
         GameConnection.RoundEnded -= OnRoundEnded;
@@ -152,53 +140,29 @@ public partial class PlayerAnswerView : UserControl
     }
 
     private void Red_Click(object? sender, RoutedEventArgs e) =>
-        SendAnswer(0, "Red");
+        SendAnswer(0, "Red", "avares://Cyber_Defense_Game/Assets/Rood.png");
 
     private void Green_Click(object? sender, RoutedEventArgs e) =>
-        SendAnswer(1, "Green");
+        SendAnswer(1, "Green", "avares://Cyber_Defense_Game/Assets/Groen.png");
 
     private void Blue_Click(object? sender, RoutedEventArgs e) =>
-        SendAnswer(2, "Blue");
+        SendAnswer(2, "Blue", "avares://Cyber_Defense_Game/Assets/Blauw.png");
 
     private void White_Click(object? sender, RoutedEventArgs e) =>
-        SendAnswer(3, "White");
+        SendAnswer(3, "White", "avares://Cyber_Defense_Game/Assets/Wit.png");
 
-    private async Task<Bitmap> LoadAnswerImageAsync(int index)
-    {
-        if (_answerImages[index] is Bitmap existing) return existing;
-        using var stream = OperatingSystem.IsBrowser()
-            ? new System.IO.MemoryStream(await ImageClient.GetByteArrayAsync(new Uri(new Uri(BrowserFlappy.PageUrl()), "answer-images/" + AnswerFiles[index])))
-            : AssetLoader.Open(new Uri("avares://Cyber_Defense_Game/Assets/" + AnswerFiles[index]));
-        var image = new Bitmap(stream);
-        if (_answerImages[index] is Bitmap cached) { image.Dispose(); return cached; }
-        return _answerImages[index] = image;
-    }
-
-    private async Task LoadAnswerImagesAsync()
-    {
-        Image[] targets = { RedImage, GreenImage, BlueImage, WhiteImage };
-        try
-        {
-            var images = await Task.WhenAll(LoadAnswerImageAsync(0), LoadAnswerImageAsync(1), LoadAnswerImageAsync(2), LoadAnswerImageAsync(3));
-            for (int i = 0; i < targets.Length; i++) targets[i].Source = images[i];
-        }
-        catch (Exception ex) { StatusText.Text = $"Could not load answer images: {ex.Message}"; }
-    }
-
-    private async void SendAnswer(int index, string label)
+    private async void SendAnswer(int index, string label, string assetPath)
     {
         if (_hasAnswered) return;
         _hasAnswered = true;
         _selectedAnswerIndex = index;
-        int generation = _imageGeneration;
 
         try
         {
             await GameConnection.SubmitAnswerAsync(index);
 
-            var image = await LoadAnswerImageAsync(index);
-            if (generation != _imageGeneration) return;
-            SelectedImage.Source = image;
+            using var stream = AssetLoader.Open(new Uri(assetPath));
+            SelectedImage.Source = new Bitmap(stream);
             AnswerGrid.IsVisible = false;
             SelectedImage.IsVisible = true;
 

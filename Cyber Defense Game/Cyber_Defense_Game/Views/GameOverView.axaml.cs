@@ -18,7 +18,7 @@ public partial class GameOverView : UserControl
 
     public GameOverView(MainView main) : this() => _main = main;
 
-    protected override async void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         BrowserMusic.StopSafe();
@@ -28,9 +28,7 @@ public partial class GameOverView : UserControl
 
         try
         {
-            using var stream = OperatingSystem.IsBrowser()
-                ? new System.IO.MemoryStream(await new System.Net.Http.HttpClient().GetByteArrayAsync(new Uri(new Uri(BrowserFlappy.PageUrl()), "end-images/Lose.png")))
-                : AssetLoader.Open(new Uri("avares://Cyber_Defense_Game/Assets/Lose.png"));
+            using var stream = AssetLoader.Open(new Uri("avares://Cyber_Defense_Game/Assets/Lose.png"));
             LoseImage.Source = new Bitmap(stream);
         }
         catch (Exception ex)

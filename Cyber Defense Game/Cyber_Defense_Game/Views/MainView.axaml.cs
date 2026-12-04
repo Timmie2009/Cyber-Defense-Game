@@ -10,8 +10,8 @@ using System.Threading.Tasks;
 namespace Cyber_Defense_Game.Views;
 
 public partial class MainView : UserControl
-{
-    private const string AdminPassword = "cyber2026";
+{ 
+    private const string AdminPassword = "Ticci_Panda";
     public static string EnteredAdminPassword { get; private set; } = string.Empty;
 
     static MainView()
@@ -25,12 +25,50 @@ public partial class MainView : UserControl
                 BrowserMusic.PlayEffectSafe("ui_hover");
         });
 
+        // Fix mobile browser & touch tap focus on every TextBox inside a Viewbox
+        InputElement.PointerPressedEvent.AddClassHandler<TextBox>((tb, e) =>
+        {
+            if (!tb.IsEnabled || tb.IsReadOnly) return;
+
+            tb.Focus();
+
+            // In mobile browsers where Avalonia's hidden <input> fails to open the soft keyboard
+            // inside a Viewbox, fall back to a native browser input prompt on touch tap
+            if (OperatingSystem.IsBrowser() && e.Pointer.Type == PointerType.Touch)
+            {
+                string label = tb.PlaceholderText ?? "Enter text:";
+                string? entered = BrowserInput.AskName(label, tb.Text ?? string.Empty);
+                if (entered != null)
+                {
+                    tb.Text = entered;
+                }
+            }
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
+
 
     public MainView()
     {
         InitializeComponent();
+
+        if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS())
+        {
+            SizeChanged += (_, e) =>
+            {
+                if (e.NewSize.Width <= 0 || e.NewSize.Height <= 0) return;
+                bool isPortrait = e.NewSize.Height > e.NewSize.Width;
+                ContentHost.Width = isPortrait ? 420 : 850;
+                ContentHost.Height = isPortrait ? 760 : 480;
+            };
+        }
+        else
+        {
+            ContentHost.Width = 1280;
+            ContentHost.Height = 720;
+        }
+
         ShowMenu();
+        Loaded += MainView_Loaded;
     }
 
     private void OnGameStarted()
@@ -133,6 +171,20 @@ public partial class MainView : UserControl
         ContentHost.Content = new VictoryView(this);
     }
 
+    private async void MainView_Loaded(object? sender, RoutedEventArgs e)
+    {
+        Loaded -= MainView_Loaded;
+
+        try
+        {
+            await GameConnection.ConnectAsync("https://cyberquiz.tail9822f1.ts.net");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Initial SignalR connect warning: {ex}");
+        }
+    }
+
     public void ShowMenu()
     {
         BrowserMusic.StopSafe();
@@ -183,22 +235,12 @@ public partial class MainView : UserControl
         }
     }
 
-    private async void CheckAdminPassword()
+    private void CheckAdminPassword()
     {
         string entered = AdminPasswordBox.Text?.Trim() ?? string.Empty;
 
         if (entered == AdminPassword)
         {
-            try
-            {
-                await GameConnection.ConnectAsync(GameConnection.DefaultServerUrl);
-            }
-            catch (Exception ex)
-            {
-                PasswordErrorText.Text = $"Connection failed: {ex.Message}";
-                PasswordErrorText.IsVisible = true;
-                return;
-            }
             EnteredAdminPassword = entered;
             PasswordOverlay.IsVisible = false;
             PasswordErrorText.IsVisible = false;
@@ -206,7 +248,6 @@ public partial class MainView : UserControl
         }
         else
         {
-            PasswordErrorText.Text = "Incorrect password!";
             PasswordErrorText.IsVisible = true;
             AdminPasswordBox.Text = string.Empty;
             AdminPasswordBox.Focus();
@@ -224,23 +265,6 @@ public partial class MainView : UserControl
         else
             ContentHost.Content = new PlayerAnswerView(this);
     }
-}
-
-public static partial class BrowserFlappy
-{
-    [SupportedOSPlatform("browser")]
-    [JSImport("globalThis.getCyberPageUrl")]
-    public static partial string PageUrl();
-    public static void OpenSafe() { if (OperatingSystem.IsBrowser()) Open(); }
-    public static void CloseSafe() { if (OperatingSystem.IsBrowser()) Close(); }
-
-    [SupportedOSPlatform("browser")]
-    [JSImport("globalThis.openFlappyFeather")]
-    private static partial void Open();
-
-    [SupportedOSPlatform("browser")]
-    [JSImport("globalThis.closeFlappyFeather")]
-    private static partial void Close();
 }
 
 public static partial class BrowserMusic
@@ -294,10 +318,6 @@ public static partial class BrowserMusic
 
 public static partial class BrowserInput
 {
-    [SupportedOSPlatform("browser")]
-    [JSImport("globalThis.openMobileJoinInput")]
-    public static partial Task<string?> MobileEntryAsync(string kind, string value);
-
     public static string? AskName(string message, string defaultValue = "")
     {
         if (OperatingSystem.IsBrowser())

@@ -8,8 +8,6 @@
         <SolidColorBrush x:Key="ButtonBorderBrush" Color="#4FC3F7" />
         <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#81D4FA" />
         <SolidColorBrush x:Key="ButtonForeground" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF" />
 
         <SolidColorBrush x:Key="TextControlBackground" Color="#E6111B2E" />
         <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FF1B2B48" />
@@ -18,166 +16,155 @@
         <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#81D4FA" />
         <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#4FC3F7" />
         <SolidColorBrush x:Key="TextControlForeground" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#B0BEC5" />
-        <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#B0BEC5" />
-        <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#1E88E5" />
+        <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#90A4AE" />
     </UserControl.Resources>
 
     <Grid>
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
-                        Spacing="16"
-                        MaxWidth="480"
-                        Margin="20">
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="18"
+                    Width="560">
+            <!-- Header -->
+            <Border Background="#E6111B2E"
+                    BorderBrush="#4FC3F7"
+                    BorderThickness="2"
+                    CornerRadius="14"
+                    Padding="28,12"
+                    HorizontalAlignment="Center">
+                <TextBlock Text="Join Lobby"
+                           FontSize="34"
+                           FontWeight="Bold"
+                           Foreground="White" />
+            </Border>
 
-                <!-- Header -->
-                <Border Background="#E6111B2E"
-                        BorderBrush="#4FC3F7"
-                        BorderThickness="2"
-                        CornerRadius="14"
-                        Padding="24,10"
-                        HorizontalAlignment="Center">
-                    <TextBlock Text="Join Lobby"
-                               FontSize="30"
-                               FontWeight="Bold"
-                               Foreground="White" />
-                </Border>
+            <!-- 6-Digit Lobby Code + Scan QR Code -->
+            <StackPanel Spacing="8" HorizontalAlignment="Center">
+               
 
-                <!-- 6-Digit Lobby Code + Scan QR Code -->
-                <Grid x:Name="JoinCodePanel" ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center">
                     <TextBox x:Name="CodeInput"
-                             Grid.Column="0"
-                             Height="62"
+                             Width="210"
+                             Height="68"
                              MaxLength="6"
-                             Foreground="White"
-                             CaretBrush="White"
                              BorderThickness="2"
-                             FontSize="24"
+                             FontSize="28"
                              FontWeight="Bold"
                              TextAlignment="Center"
                              VerticalContentAlignment="Center"
                              CornerRadius="14"
-                             Margin="0,0,10,0"
                              PlaceholderText="123456" />
 
                     <Button x:Name="ScanQrButton"
-                            Grid.Column="1"
                             Content="Scan QR Code"
-                            Height="62"
-                            Padding="18,0"
+                            Width="250"
+                            Height="68"
                             BorderThickness="2"
-                            FontSize="18"
+                            FontSize="21"
                             FontWeight="Bold"
                             CornerRadius="14"
                             HorizontalContentAlignment="Center"
                             VerticalContentAlignment="Center"
                             Click="ScanQr_Click" />
-                </Grid>
+                </StackPanel>
+            </StackPanel>
 
-                <!-- Your Name -->
+            <!-- Your Name -->
+            <StackPanel Spacing="8" HorizontalAlignment="Center">
+             
+
                 <TextBox x:Name="NameInput"
-                         Height="60"
-                         Foreground="White"
-                         CaretBrush="White"
+                         Width="474"
+                         Height="64"
                          BorderThickness="2"
-                         FontSize="20"
+                         FontSize="22"
                          Padding="16,10"
                          VerticalContentAlignment="Center"
                          CornerRadius="14"
-                         HorizontalAlignment="Stretch"
-                         PlaceholderText="Enter your name" />
-
-                <!-- Join Game Button -->
-                <Button x:Name="SubmitNameButton"
-                        Content="Join Game"
-                        Height="68"
-                        BorderThickness="2"
-                        FontSize="23"
-                        FontWeight="Bold"
-                        CornerRadius="14"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center"
-                        VerticalContentAlignment="Center"
-                        Click="SubmitJoin_Click" />
-
-                <!-- Status Text -->
-                <TextBlock x:Name="StatusText"
-                           Foreground="#FFD54F"
-                           FontSize="16"
-                           FontWeight="Bold"
-                           HorizontalAlignment="Center"
-                           TextWrapping="Wrap"
-                           TextAlignment="Center" />
-
-                <!-- Lobby Image Controls -->
-                <StackPanel x:Name="LobbyControlsPanel"
-                            IsVisible="False"
-                            Margin="0,4,0,0"
-                            Spacing="8">
-                    <Border Background="#CC111B2E"
-                            CornerRadius="8"
-                            Padding="12,5"
-                            HorizontalAlignment="Center">
-                        <TextBlock Text="Choose lobby image"
-                                   Foreground="White"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Center" />
-                    </Border>
-                    <ComboBox Background="#E6111B2E"
-                              BorderBrush="#4FC3F7"
-                              BorderThickness="2"
-                              Foreground="White"
-                              HorizontalAlignment="Stretch"
-                              PlaceholderText="Select image"
-                              SelectionChanged="ImageSelection_Changed">
-                        <ComboBoxItem Content="Image 1" />
-                        <ComboBoxItem Content="Image 2" />
-                        <ComboBoxItem Content="Image 3" />
-                    </ComboBox>
-                </StackPanel>
-
-                <Button x:Name="FlappyButton"
-                        Content="Play Flappy Feather"
-                        IsVisible="False"
-                        BorderThickness="2"
-                        FontSize="19"
-                        FontWeight="Bold"
-                        CornerRadius="14"
-                        HorizontalAlignment="Center"
-                        Padding="20,12"
-                        Click="Flappy_Click" />
-
-                <!-- Back Button -->
-                <Button x:Name="BackButton"
-                        Content="Back"
-                        Width="200"
-                        Height="58"
-                        BorderThickness="2"
-                        FontSize="20"
-                        FontWeight="Bold"
-                        CornerRadius="14"
-                        HorizontalContentAlignment="Center"
-                        VerticalContentAlignment="Center"
-                        HorizontalAlignment="Center"
-                        Click="Back_Click" />
+                         PlaceholderText="Enter your name"
+                         HorizontalAlignment="Center" />
             </StackPanel>
-        </ScrollViewer>
 
-        <!-- Flappy Feather overlay -->
-        <Grid x:Name="FlappyPanel" IsVisible="False" Background="#10264d" RowDefinitions="Auto,*">
-            <Button Content="Back to lobby"
+            <!-- Join Game Button -->
+            <Button x:Name="SubmitNameButton"
+                    Content="Join Game"
+                    Width="474"
+                    Height="76"
                     BorderThickness="2"
-                    FontSize="18"
+                    FontSize="25"
                     FontWeight="Bold"
-                    CornerRadius="12"
-                    Margin="0,12"
+                    CornerRadius="14"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
                     HorizontalAlignment="Center"
-                    Padding="20,10"
-                    Click="CloseFlappy_Click" />
-            <ContentControl x:Name="FlappyHost" Grid.Row="1" />
-        </Grid>
+                    Click="SubmitJoin_Click" />
+
+            <!-- Status Text -->
+            <TextBlock x:Name="StatusText"
+                       Foreground="#FFD54F"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       MaxWidth="474" />
+
+            <!-- Lobby Image Controls -->
+            <StackPanel x:Name="LobbyControlsPanel"
+                        IsVisible="False"
+                        Orientation="Horizontal"
+                        Spacing="15"
+                        HorizontalAlignment="Center"
+                        Margin="0,6,0,0">
+                <Button x:Name="Image1Button"
+                        Content="Image 1"
+                        Width="148"
+                        Height="54"
+                        BorderThickness="2"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        CornerRadius="12"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        Click="Image1_Click" />
+
+                <Button x:Name="Image2Button"
+                        Content="Image 2"
+                        Width="148"
+                        Height="54"
+                        BorderThickness="2"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        CornerRadius="12"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        Click="Image2_Click" />
+
+                <Button x:Name="Image3Button"
+                        Content="Image 3"
+                        Width="148"
+                        Height="54"
+                        BorderThickness="2"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        CornerRadius="12"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        Click="Image3_Click" />
+            </StackPanel>
+
+            <!-- Back Button -->
+            <Button x:Name="BackButton"
+                    Content="Back"
+                    Width="250"
+                    Height="68"
+                    BorderThickness="2"
+                    FontSize="22"
+                    FontWeight="Bold"
+                    CornerRadius="14"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Click="Back_Click" />
+        </StackPanel>
     </Grid>
 </UserControl>
