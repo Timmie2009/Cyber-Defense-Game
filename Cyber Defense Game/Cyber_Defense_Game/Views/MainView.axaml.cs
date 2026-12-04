@@ -14,6 +14,8 @@ public partial class MainView : UserControl
     private const string AdminPassword = "Ticci_Panda";
     public static string EnteredAdminPassword { get; private set; } = string.Empty;
 
+    private static TextBox? _focusedTextBox;
+
     static MainView()
     {
         Button.ClickEvent.AddClassHandler<Button>((_, _) =>
@@ -25,50 +27,38 @@ public partial class MainView : UserControl
                 BrowserMusic.PlayEffectSafe("ui_hover");
         });
 
-        // Fix mobile browser & touch tap focus on every TextBox inside a Viewbox
-        InputElement.PointerPressedEvent.AddClassHandler<TextBox>((tb, e) =>
+        InputElement.GotFocusEvent.AddClassHandler<TextBox>((tb, _) =>
         {
-            if (!tb.IsEnabled || tb.IsReadOnly) return;
+            _focusedTextBox = tb;
+        });
 
-            tb.Focus();
-
-            // In mobile browsers where Avalonia's hidden <input> fails to open the soft keyboard
-            // inside a Viewbox, fall back to a native browser input prompt on touch tap
-            if (OperatingSystem.IsBrowser() && e.Pointer.Type == PointerType.Touch)
-            {
-                string label = tb.PlaceholderText ?? "Enter text:";
-                string? entered = BrowserInput.AskName(label, tb.Text ?? string.Empty);
-                if (entered != null)
-                {
-                    tb.Text = entered;
-                }
-            }
-        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+        InputElement.LostFocusEvent.AddClassHandler<TextBox>((tb, _) =>
+        {
+            if (_focusedTextBox == tb)
+                _focusedTextBox = null;
+        });
     }
-
 
     public MainView()
     {
         InitializeComponent();
-
-        if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS())
-        {
-            SizeChanged += (_, e) =>
-            {
-                if (e.NewSize.Width <= 0 || e.NewSize.Height <= 0) return;
-                bool isPortrait = e.NewSize.Height > e.NewSize.Width;
-                ContentHost.Width = isPortrait ? 420 : 850;
-                ContentHost.Height = isPortrait ? 760 : 480;
-            };
-        }
-        else
-        {
-            ContentHost.Width = 1280;
-            ContentHost.Height = 720;
-        }
-
         ShowMenu();
         Loaded += MainView_Loaded;
+    }
+
+    internal static void HandleMobileSetText(string fullText)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (_focusedTextBox == null || !_focusedTextBox.IsEnabled || _focusedTextBox.IsReadOnly)
+                return;
+
+            if (_focusedTextBox.Text != fullText)
+            {
+                _focusedTextBox.Text = fullText;
+                _focusedTextBox.CaretIndex = fullText.Length;
+            }
+        });
     }
 
     private void OnGameStarted()
@@ -318,6 +308,12 @@ public static partial class BrowserMusic
 
 public static partial class BrowserInput
 {
+    [SupportedOSPlatform("browser")]
+    [JSExport]
+    public static void OnMobileSetText(string fullText)
+    {
+        MainView.HandleMobileSetText(fullText);
+    }
     public static string? AskName(string message, string defaultValue = "")
     {
         if (OperatingSystem.IsBrowser())

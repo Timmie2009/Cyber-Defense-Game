@@ -36,7 +36,6 @@ export function stopHostMusic() {
     }
 }
 
-
 globalThis.getLobbyCodeFromUrl = function () {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
@@ -173,13 +172,40 @@ globalThis.scanLobbyQrCode = async function () {
         return result && result.data ? result.data : "";
     }
 };
+
 const dotnetRuntime = await dotnet
     .withDiagnosticTracing(false)
     .withApplicationArgumentsFromQuery()
     .create();
 
 const config = dotnetRuntime.getConfig();
+const sharedExports = await dotnetRuntime.getAssemblyExports("Cyber_Defense_Game");
+
+if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    let lastSent = null;
+
+    document.addEventListener('focusin', function (e) {
+        const target = e.target;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+            lastSent = target.value ?? '';
+        }
+    }, true);
+
+    document.addEventListener('input', function (e) {
+        if (!e.isTrusted) return;
+        const target = e.target;
+        if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
+
+        const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
+        if (!bridge) return;
+
+        Promise.resolve().then(() => {
+            const current = target.value ?? '';
+            if (current === lastSent) return;
+            lastSent = current;
+            bridge.OnMobileSetText(current);
+        });
+    }, true);
+}
 
 await dotnetRuntime.runMain(config.mainAssemblyName, [globalThis.location.href]);
-
-
