@@ -24,49 +24,11 @@ public partial class MainView : UserControl
             if (e.Pointer.Type == PointerType.Mouse)
                 BrowserMusic.PlayEffectSafe("ui_hover");
         });
-
-        // Fix mobile browser & touch tap focus on every TextBox inside a Viewbox
-        InputElement.PointerPressedEvent.AddClassHandler<TextBox>((tb, e) =>
-        {
-            if (!tb.IsEnabled || tb.IsReadOnly) return;
-
-            tb.Focus();
-
-            // In mobile browsers where Avalonia's hidden <input> fails to open the soft keyboard
-            // inside a Viewbox, fall back to a native browser input prompt on touch tap
-            if (OperatingSystem.IsBrowser() && e.Pointer.Type == PointerType.Touch)
-            {
-                string label = tb.PlaceholderText ?? "Enter text:";
-                string? entered = BrowserInput.AskName(label, tb.Text ?? string.Empty);
-                if (entered != null)
-                {
-                    tb.Text = entered;
-                }
-            }
-        }, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
-
 
     public MainView()
     {
         InitializeComponent();
-
-        if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS())
-        {
-            SizeChanged += (_, e) =>
-            {
-                if (e.NewSize.Width <= 0 || e.NewSize.Height <= 0) return;
-                bool isPortrait = e.NewSize.Height > e.NewSize.Width;
-                ContentHost.Width = isPortrait ? 420 : 850;
-                ContentHost.Height = isPortrait ? 760 : 480;
-            };
-        }
-        else
-        {
-            ContentHost.Width = 1280;
-            ContentHost.Height = 720;
-        }
-
         ShowMenu();
         Loaded += MainView_Loaded;
     }
