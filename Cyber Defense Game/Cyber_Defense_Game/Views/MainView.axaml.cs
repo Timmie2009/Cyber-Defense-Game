@@ -45,33 +45,17 @@ public partial class MainView : UserControl
         Loaded += MainView_Loaded;
     }
 
-    internal static void HandleMobileInputText(string text)
+    internal static void HandleMobileSetText(string fullText)
     {
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             if (_focusedTextBox == null || !_focusedTextBox.IsEnabled || _focusedTextBox.IsReadOnly)
                 return;
 
-            string current = _focusedTextBox.Text ?? string.Empty;
-            int caret = Math.Clamp(_focusedTextBox.CaretIndex, 0, current.Length);
-            _focusedTextBox.Text = current.Insert(caret, text);
-            _focusedTextBox.CaretIndex = caret + text.Length;
-        });
-    }
-
-    internal static void HandleMobileBackspace()
-    {
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-        {
-            if (_focusedTextBox == null || !_focusedTextBox.IsEnabled || _focusedTextBox.IsReadOnly)
-                return;
-
-            string current = _focusedTextBox.Text ?? string.Empty;
-            int caret = Math.Clamp(_focusedTextBox.CaretIndex, 0, current.Length);
-            if (caret > 0 && current.Length > 0)
+            if (_focusedTextBox.Text != fullText)
             {
-                _focusedTextBox.Text = current.Remove(caret - 1, 1);
-                _focusedTextBox.CaretIndex = caret - 1;
+                _focusedTextBox.Text = fullText;
+                _focusedTextBox.CaretIndex = fullText.Length;
             }
         });
     }
@@ -369,23 +353,19 @@ public static partial class BrowserInput
 
     [SupportedOSPlatform("browser")]
     [JSExport]
+    public static void OnMobileSetText(string fullText)
+    {
+        MainView.HandleMobileSetText(fullText);
+    }
 
-public static void OnMobileInputText(string text)
-    {
-        MainView.HandleMobileInputText(text);
-    }
-    [SupportedOSPlatform("browser")]
-    [JSExport]
-    public static void OnMobileBackspace()
-    {
-        MainView.HandleMobileBackspace();
-    }
     [SupportedOSPlatform("browser")]
     [JSImport("globalThis.prompt")]
     private static partial string? Prompt(string message, string defaultValue);
+
     [SupportedOSPlatform("browser")]
     [JSImport("globalThis.getLobbyCodeFromUrl")]
     private static partial string? GetQueryCode();
+
     [SupportedOSPlatform("browser")]
     [JSImport("globalThis.scanLobbyQrCode")]
     private static partial Task<string?> ScanQrJs();

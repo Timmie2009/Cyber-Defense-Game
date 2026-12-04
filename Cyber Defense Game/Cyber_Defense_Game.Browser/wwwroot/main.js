@@ -181,33 +181,31 @@ const dotnetRuntime = await dotnet
 const config = dotnetRuntime.getConfig();
 const sharedExports = await dotnetRuntime.getAssemblyExports("Cyber_Defense_Game");
 
-// Bridge mobile soft-keyboard typing directly into the focused Avalonia TextBox
-document.addEventListener('input', function (e) {
-    const target = e.target;
-    if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
+// Sync mobile soft-keyboard input 1:1 with the focused Avalonia TextBox without duplication
+if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    let lastSent = null;
 
-    const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
-    if (!bridge) return;
+    document.addEventListener('focusin', function (e) {
+        const target = e.target;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+            lastSent = target.value ?? '';
+        }
+    }, true);
 
-    if (e.inputType === 'deleteContentBackward') {
-        bridge.OnMobileBackspace();
-    } else if (target.value) {
-        bridge.OnMobileInputText(target.value);
-    }
+    document.addEventListener('input', function (e) {
+        if (!e.isTrusted) return; // Ignore programmatic value resets from Avalonia
+        const target = e.target;
+        if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
 
-    target.value = '';
-}, true);
+        const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
+        if (!bridge) return;
 
-document.addEventListener('keydown', function (e) {
-    const target = e.target;
-    if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
+        const current = target.value ?? '';
+        if (current === lastSent) return;
+        lastSent = current;
 
-    const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
-    if (!bridge) return;
-
-    if (e.key === 'Backspace' && !target.value) {
-        bridge.OnMobileBackspace();
-    }
-}, true);
+        bridge.OnMobileSetText(current);
+    }, true);
+}
 
 await dotnetRuntime.runMain(config.mainAssemblyName, [globalThis.location.href]);
