@@ -30,7 +30,17 @@ public partial class MainView : UserControl
     public MainView()
     {
         InitializeComponent();
-        ShowMenu();
+        string? qrCode = BrowserInput.GetLobbyCodeFromUrl();
+        if (qrCode != null && qrCode.Length == 6 && System.Linq.Enumerable.All(qrCode, char.IsAsciiDigit))
+        {
+            GameConnection.IsHost = false;
+            GameConnection.PendingJoinCode = qrCode;
+            ContentHost.Content = new JoinView(this);
+        }
+        else
+        {
+            ShowMenu();
+        }
     }
 
     private void OnGameStarted()

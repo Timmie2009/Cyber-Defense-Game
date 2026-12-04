@@ -39,7 +39,7 @@ export function stopHostMusic() {
 globalThis.getLobbyCodeFromUrl = function () {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
-    return code ? code.replace(/\D/g, "").slice(0, 6) : "";
+    return code && /^[0-9]{6}$/.test(code) ? code : "";
 };
 
 globalThis.scanLobbyQrCode = async function () {
@@ -70,18 +70,25 @@ globalThis.scanLobbyQrCode = async function () {
         throw error;
     }
 
-    // Load jsQR always; use it as a fallback when native BarcodeDetector finds nothing.
+    // Load the fallback only when it is needed. The module is reused by the browser.
     let jsQRDecoder = null;
-    try {
+    let decoderLoad;
+    async function loadDecoder() {
+        if (jsQRDecoder) return jsQRDecoder;
+        decoderLoad ??= (async () => {
         await import("./jsQR.js");
-        jsQRDecoder = globalThis.jsQR;
-    } catch (error) {
-        stream.getTracks().forEach(track => track.stop());
-        throw error;
+            if (typeof globalThis.jsQR !== "function") throw new Error("QR scanner fallback could not be loaded");
+            return globalThis.jsQR;
+        })();
+        jsQRDecoder = await decoderLoad;
+        return jsQRDecoder;
     }
-    if (typeof jsQRDecoder !== "function") {
-        stream.getTracks().forEach(track => track.stop());
-        throw new Error("QR scanner fallback could not be loaded");
+    if (!nativeDetector) {
+        try { await loadDecoder(); }
+        catch (error) {
+            stream.getTracks().forEach(track => track.stop());
+            throw error;
+        }
     }
 
     return new Promise((resolve) => {
@@ -138,7 +145,10 @@ globalThis.scanLobbyQrCode = async function () {
                         : "";
 
                     // Native BarcodeDetector can be present but fail to recognize a QR code.
-                    if (!rawValue) rawValue = scanWithJsQR(jsQRDecoder, video, canvas, context);
+                    if (!rawValue) {
+                        try { rawValue = scanWithJsQR(await loadDecoder(), video, canvas, context); }
+                        catch (_) { /* Keep trying the native scanner if the fallback is unavailable. */ }
+                    }
 
                     if (!active) return;
                     if (rawValue) {
