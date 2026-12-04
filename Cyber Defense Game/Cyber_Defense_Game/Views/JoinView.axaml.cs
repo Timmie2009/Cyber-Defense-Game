@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Input;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -16,6 +17,8 @@ public partial class JoinView : UserControl
     public JoinView()
     {
         InitializeComponent();
+        CodeInput.AddHandler(PointerPressedEvent, MobileCodeInput, RoutingStrategies.Tunnel);
+        NameInput.AddHandler(PointerPressedEvent, MobileNameInput, RoutingStrategies.Tunnel);
         DetachedFromVisualTree += (_, _) => CloseFlappy();
 
         if (!string.IsNullOrWhiteSpace(GameConnection.PendingJoinCode))
@@ -42,6 +45,31 @@ public partial class JoinView : UserControl
     }
 
     public JoinView(MainView main) : this() => _main = main;
+
+    private void MobileCodeInput(object? sender, PointerPressedEventArgs e)
+    {
+        if (!OperatingSystem.IsBrowser() || e.Pointer.Type != PointerType.Touch || !CodeInput.IsEnabled) return;
+        e.Handled = true;
+        string? value = BrowserInput.AskName("Voer de 6-cijferige lobbycode in:", CodeInput.Text ?? "");
+        if (value != null)
+        {
+            string digits = new string(value.Where(char.IsAsciiDigit).Take(6).ToArray());
+            CodeInput.Text = digits;
+            _enteredCode = digits;
+        }
+    }
+
+    private void MobileNameInput(object? sender, PointerPressedEventArgs e)
+    {
+        if (!OperatingSystem.IsBrowser() || e.Pointer.Type != PointerType.Touch || !NameInput.IsEnabled) return;
+        e.Handled = true;
+        string? value = BrowserInput.AskName("Voer je naam in:", NameInput.Text ?? "");
+        if (value != null)
+        {
+            NameInput.Text = value;
+            _enteredName = value;
+        }
+    }
 
     private async Task AutoJoinAfterQrAsync(string code)
     {

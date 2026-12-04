@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" Exclude="Assets\bjorn.png;Assets\icon_extra_time.png;Assets\icon_overclock.png;Assets\icon_patch_upgrade.png;Assets\icon_threat_scanner.png" />
-    <AvaloniaResource Remove="Assets\Brorn2.png;Assets\Brorn3.png;Assets\FrikandelBjorn.png;Assets\website_in_aanbouw.png" Condition="'$(BrowserDeferredAssets)' == 'true'" />
+    <AvaloniaResource Remove="Assets\Brorn2.png;Assets\Brorn3.png;Assets\FrikandelBjorn.png;Assets\website_in_aanbouw.png;Assets\Lose.png;Assets\Victory.png" Condition="'$(BrowserDeferredAssets)' == 'true'" />
   </ItemGroup>
 
   <ItemGroup>
