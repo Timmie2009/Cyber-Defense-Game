@@ -36,7 +36,6 @@ export function stopHostMusic() {
     }
 }
 
-
 globalThis.getLobbyCodeFromUrl = function () {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
@@ -173,13 +172,42 @@ globalThis.scanLobbyQrCode = async function () {
         return result && result.data ? result.data : "";
     }
 };
+
 const dotnetRuntime = await dotnet
     .withDiagnosticTracing(false)
     .withApplicationArgumentsFromQuery()
     .create();
 
 const config = dotnetRuntime.getConfig();
+const sharedExports = await dotnetRuntime.getAssemblyExports("Cyber_Defense_Game");
+
+// Bridge mobile soft-keyboard typing directly into the focused Avalonia TextBox
+document.addEventListener('input', function (e) {
+    const target = e.target;
+    if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
+
+    const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
+    if (!bridge) return;
+
+    if (e.inputType === 'deleteContentBackward') {
+        bridge.OnMobileBackspace();
+    } else if (target.value) {
+        bridge.OnMobileInputText(target.value);
+    }
+
+    target.value = '';
+}, true);
+
+document.addEventListener('keydown', function (e) {
+    const target = e.target;
+    if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
+
+    const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
+    if (!bridge) return;
+
+    if (e.key === 'Backspace' && !target.value) {
+        bridge.OnMobileBackspace();
+    }
+}, true);
 
 await dotnetRuntime.runMain(config.mainAssemblyName, [globalThis.location.href]);
-
-
