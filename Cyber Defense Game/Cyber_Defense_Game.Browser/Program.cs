@@ -1,9 +1,4 @@
-
 using System;
-
-
-using System.Runtime.Versioning;
-
 using System.Threading.Tasks;
 using System.Runtime.InteropServices.JavaScript;
 using Avalonia;
@@ -31,7 +26,6 @@ internal sealed partial class Program
 
         await JSHost.ImportAsync("main", "../music.js");
 
-
         await BuildAvaloniaApp()
             .StartBrowserAppAsync("out");
     }
@@ -39,4 +33,3 @@ internal sealed partial class Program
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>();
 }
-

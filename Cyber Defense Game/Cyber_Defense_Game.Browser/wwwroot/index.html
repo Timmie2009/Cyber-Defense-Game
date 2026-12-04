@@ -14,7 +14,18 @@
             height: 100%;
             background: #0b0f19;
             overflow: hidden;
+            touch-action: manipulation;
         }
+
+        #out {
+            width: 100%;
+            height: 100%;
+        }
+
+            #out input, #out textarea {
+                pointer-events: auto !important;
+                font-size: 16px !important;
+            }
 
         #loader {
             display: flex;
@@ -29,108 +40,110 @@
             box-sizing: border-box;
         }
 
-        .spinner-unused {
-            width: 46px;
-            height: 46px;
-            border: 4px solid rgba(0, 229, 255, 0.2);
-            border-top-color: #00e5ff;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin-bottom: 18px;
+        .avalonia-splash {
+            display: none !important;
         }
-
-
     </style>
 </head>
 <body>
     <div id="out">
         <div id="loader">
-
             <h1 style="font-size:1.5rem;margin:0 0 8px 0;letter-spacing:1.5px;">CYBER DEFENSE GAME</h1>
             <p style="margin:0;color:#90a4ae;font-size:0.95rem;">Spelomgeving laden...</p>
         </div>
     </div>
 
-    <script type="module">
-        requestAnimationFrame(() => setTimeout(() => import('./main.js'), 1500));
-    </script>
+    <script type="module" src="./main.js"></script>
 
     <script>
-        window.currentQuizAudio = null;
-        window.currentTrackSrc = "";
+                window.registerMobileInput = function (onText, onBackspace) {
+                    document.addEventListener('beforeinput', function (e) {
+                        const target = e.target;
+                        if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
 
-        window.playQuizTrack = function (src, volume = 1) {
-            if (window.currentTrackSrc === src && window.currentQuizAudio && !window.currentQuizAudio.paused) return;
-            window.stopHostMusic();
-            window.currentTrackSrc = src;
-            window.currentQuizAudio = new Audio(src);
-            window.currentQuizAudio.loop = true;
-            window.currentQuizAudio.volume = volume;
-            window.currentQuizAudio.play().catch(() => {});
-        };
+                        if (e.inputType === 'deleteContentBackward') {
+                            e.preventDefault();
+                            onBackspace();
+                        } else if (e.data && e.inputType.startsWith('insert')) {
+                            e.preventDefault();
+                            onText(e.data);
+                        }
+                    }, true);
+                };
 
-        window.playHostMusic = function () {
-            window.playQuizTrack('./audio/lobby/lobby_music_loop.mp3', 0.75);
-            window.prepareLobbyEffects();
-        };
-
-        let lobbyAudioContext;
-        let lobbyEffects;
-
-        window.prepareLobbyEffects = function () {
-            if (!window.AudioContext) return;
-            lobbyAudioContext ??= new AudioContext();
-            lobbyAudioContext.resume().catch(() => {});
-            lobbyEffects ??= new Map(Object.entries({
-                lobby: ['player_join', 'player_leave', 'game_start'],
-                interface: ['ui_click', 'ui_hover', 'whoosh'],
-                losing: ['game_over_breach'],
-                points: ['answer_correct', 'answer_wrong'],
-                power_ups: ['powerup_activate', 'powerup_bought', 'powerup_denied', 'powerup_shop_open'],
-                timer: ['question_appear', 'timer_tick', 'timer_urgent', 'time_up'],
-                winning: ['Scoreboard_reveal', 'victory_fanfare']
-            }).flatMap(([folder, names]) => names.map(name => [
-                name,
-                fetch(`./audio/${folder}/${name}.mp3`)
-                    .then(response => response.ok ? response.arrayBuffer() : Promise.reject(response.status))
-                    .then(data => lobbyAudioContext.decodeAudioData(data))
-                    .catch(() => null)
-            ])));
-        };
-
-        window.playLobbyEffect = async function (name) {
-            const buffer = await lobbyEffects?.get(name);
-            if (!buffer || lobbyAudioContext.state !== 'running') return;
-            const sound = lobbyAudioContext.createBufferSource();
-            sound.buffer = buffer;
-            const gain = lobbyAudioContext.createGain();
-            const volumes = { player_leave: 2.5, ui_hover: 0.18, ui_click: 0.35, timer_tick: 0.35 };
-            gain.gain.value = volumes[name] ?? 1;
-            sound.connect(gain);
-            gain.connect(lobbyAudioContext.destination);
-            sound.start();
-        };
-
-        window.playDifficultyMusic = function (difficulty) {
-            const tracks = {
-                'Easy': './audio/easy.mp3',
-                'Normal': './audio/normal.mp3',
-                'Hard': './audio/hard.mp3',
-                'IMPOSSIBLE': './audio/hard.mp3'
-            };
-            window.playQuizTrack(tracks[difficulty] || tracks['Normal']);
-        };
-
-        window.stopHostMusic = function () {
-            if (window.currentQuizAudio) {
-                window.currentQuizAudio.pause();
-                window.currentQuizAudio.currentTime = 0;
                 window.currentQuizAudio = null;
-            }
-            window.currentTrackSrc = "";
-        };
+                window.currentTrackSrc = "";
+
+                window.playQuizTrack = function (src, volume = 1) {
+                    if (window.currentTrackSrc === src && window.currentQuizAudio && !window.currentQuizAudio.paused) return;
+                    window.stopHostMusic();
+                    window.currentTrackSrc = src;
+                    window.currentQuizAudio = new Audio(src);
+                    window.currentQuizAudio.loop = true;
+                    window.currentQuizAudio.volume = volume;
+                    window.currentQuizAudio.play().catch(() => {});
+                };
+
+                window.playHostMusic = function () {
+                    window.playQuizTrack('./audio/lobby/lobby_music_loop.mp3', 0.75);
+                    window.prepareLobbyEffects();
+                };
+
+                let lobbyAudioContext;
+                let lobbyEffects;
+
+                window.prepareLobbyEffects = function () {
+                    if (!window.AudioContext) return;
+                    lobbyAudioContext ??= new AudioContext();
+                    lobbyAudioContext.resume().catch(() => {});
+                    lobbyEffects ??= new Map(Object.entries({
+                        lobby: ['player_join', 'player_leave', 'game_start'],
+                        interface: ['ui_click', 'ui_hover', 'whoosh'],
+                        losing: ['game_over_breach'],
+                        points: ['answer_correct', 'answer_wrong'],
+                        power_ups: ['powerup_activate', 'powerup_bought', 'powerup_denied', 'powerup_shop_open'],
+                        timer: ['question_appear', 'timer_tick', 'timer_urgent', 'time_up'],
+                        winning: ['Scoreboard_reveal', 'victory_fanfare']
+                    }).flatMap(([folder, names]) => names.map(name => [
+                        name,
+                        fetch(`./audio/${folder}/${name}.mp3`)
+                            .then(response => response.ok ? response.arrayBuffer() : Promise.reject(response.status))
+                            .then(data => lobbyAudioContext.decodeAudioData(data))
+                            .catch(() => null)
+                    ])));
+                };
+
+                window.playLobbyEffect = async function (name) {
+                    const buffer = await lobbyEffects?.get(name);
+                    if (!buffer || lobbyAudioContext.state !== 'running') return;
+                    const sound = lobbyAudioContext.createBufferSource();
+                    sound.buffer = buffer;
+                    const gain = lobbyAudioContext.createGain();
+                    const volumes = { player_leave: 2.5, ui_hover: 0.18, ui_click: 0.35, timer_tick: 0.35 };
+                    gain.gain.value = volumes[name] ?? 1;
+                    sound.connect(gain);
+                    gain.connect(lobbyAudioContext.destination);
+                    sound.start();
+                };
+
+                window.playDifficultyMusic = function (difficulty) {
+                    const tracks = {
+                        'Easy': './audio/easy.mp3',
+                        'Normal': './audio/normal.mp3',
+                        'Hard': './audio/hard.mp3',
+                        'IMPOSSIBLE': './audio/hard.mp3'
+                    };
+                    window.playQuizTrack(tracks[difficulty] || tracks['Normal']);
+                };
+
+                window.stopHostMusic = function () {
+                    if (window.currentQuizAudio) {
+                        window.currentQuizAudio.pause();
+                        window.currentQuizAudio.currentTime = 0;
+                        window.currentQuizAudio = null;
+                    }
+                    window.currentTrackSrc = "";
+                };
     </script>
 </body>
 </html>
-
-

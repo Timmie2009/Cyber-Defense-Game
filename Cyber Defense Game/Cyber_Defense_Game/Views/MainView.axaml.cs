@@ -10,9 +10,10 @@ using System.Threading.Tasks;
 namespace Cyber_Defense_Game.Views;
 
 public partial class MainView : UserControl
-{ 
-    private const string AdminPassword = "Ticci_Panda";
+{
+    private const string AdminPassword = "cyber2026";
     public static string EnteredAdminPassword { get; private set; } = string.Empty;
+    private static TextBox? _focusedTextBox;
 
     static MainView()
     {
@@ -24,6 +25,17 @@ public partial class MainView : UserControl
             if (e.Pointer.Type == PointerType.Mouse)
                 BrowserMusic.PlayEffectSafe("ui_hover");
         });
+
+        InputElement.GotFocusEvent.AddClassHandler<TextBox>((tb, _) =>
+        {
+            _focusedTextBox = tb;
+        });
+
+        InputElement.LostFocusEvent.AddClassHandler<TextBox>((tb, _) =>
+        {
+            if (_focusedTextBox == tb)
+                _focusedTextBox = null;
+        });
     }
 
     public MainView()
@@ -31,6 +43,37 @@ public partial class MainView : UserControl
         InitializeComponent();
         ShowMenu();
         Loaded += MainView_Loaded;
+    }
+
+    internal static void HandleMobileInputText(string text)
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (_focusedTextBox == null || !_focusedTextBox.IsEnabled || _focusedTextBox.IsReadOnly)
+                return;
+
+            string current = _focusedTextBox.Text ?? string.Empty;
+            int caret = Math.Clamp(_focusedTextBox.CaretIndex, 0, current.Length);
+            _focusedTextBox.Text = current.Insert(caret, text);
+            _focusedTextBox.CaretIndex = caret + text.Length;
+        });
+    }
+
+    internal static void HandleMobileBackspace()
+    {
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (_focusedTextBox == null || !_focusedTextBox.IsEnabled || _focusedTextBox.IsReadOnly)
+                return;
+
+            string current = _focusedTextBox.Text ?? string.Empty;
+            int caret = Math.Clamp(_focusedTextBox.CaretIndex, 0, current.Length);
+            if (caret > 0 && current.Length > 0)
+            {
+                _focusedTextBox.Text = current.Remove(caret - 1, 1);
+                _focusedTextBox.CaretIndex = caret - 1;
+            }
+        });
     }
 
     private void OnGameStarted()
@@ -139,7 +182,7 @@ public partial class MainView : UserControl
 
         try
         {
-            await GameConnection.ConnectAsync("https://cyberquiz.tail9822f1.ts.net");
+            await GameConnection.ConnectAsync("https://ts.net");
         }
         catch (Exception ex)
         {
@@ -308,13 +351,24 @@ public static partial class BrowserInput
     }
 
     [SupportedOSPlatform("browser")]
+    [JSExport]
+
+public static void OnMobileInputText(string text)
+    {
+        MainView.HandleMobileInputText(text);
+    }
+    [SupportedOSPlatform("browser")]
+    [JSExport]
+    public static void OnMobileBackspace()
+    {
+        MainView.HandleMobileBackspace();
+    }
+    [SupportedOSPlatform("browser")]
     [JSImport("globalThis.prompt")]
     private static partial string? Prompt(string message, string defaultValue);
-
     [SupportedOSPlatform("browser")]
     [JSImport("globalThis.getLobbyCodeFromUrl")]
     private static partial string? GetQueryCode();
-
     [SupportedOSPlatform("browser")]
     [JSImport("globalThis.scanLobbyQrCode")]
     private static partial Task<string?> ScanQrJs();
