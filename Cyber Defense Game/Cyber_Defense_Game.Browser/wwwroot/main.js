@@ -181,7 +181,8 @@ const dotnetRuntime = await dotnet
 const config = dotnetRuntime.getConfig();
 const sharedExports = await dotnetRuntime.getAssemblyExports("Cyber_Defense_Game");
 
-// Sync mobile soft-keyboard input 1:1 with the focused Avalonia TextBox without duplication
+
+// Sync mobile soft-keyboard input 1:1 with the focused Avalonia TextBox without shifting characters
 if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
     let lastSent = null;
 
@@ -193,18 +194,20 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
     }, true);
 
     document.addEventListener('input', function (e) {
-        if (!e.isTrusted) return; // Ignore programmatic value resets from Avalonia
+        if (!e.isTrusted) return;
         const target = e.target;
         if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
 
         const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
         if (!bridge) return;
 
-        const current = target.value ?? '';
-        if (current === lastSent) return;
-        lastSent = current;
-
-        bridge.OnMobileSetText(current);
+        // Read target.value after the current microtask so Avalonia's initial focus reset doesn't reorder the first character
+        Promise.resolve().then(() => {
+            const current = target.value ?? '';
+            if (current === lastSent) return;
+            lastSent = current;
+            bridge.OnMobileSetText(current);
+        });
     }, true);
 }
 
