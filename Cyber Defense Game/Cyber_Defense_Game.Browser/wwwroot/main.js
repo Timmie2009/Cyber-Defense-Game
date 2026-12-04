@@ -188,6 +188,8 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
         const target = e.target;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
             lastSent = target.value ?? '';
+            const len = lastSent.length;
+            try { target.setSelectionRange(len, len); } catch (_) { }
         }
     }, true);
 
@@ -199,12 +201,16 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
         const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
         if (!bridge) return;
 
-        Promise.resolve().then(() => {
+        setTimeout(() => {
             const current = target.value ?? '';
             if (current === lastSent) return;
             lastSent = current;
+
+            const len = current.length;
+            try { target.setSelectionRange(len, len); } catch (_) { }
+
             bridge.OnMobileSetText(current);
-        });
+        }, 0);
     }, true);
 }
 
