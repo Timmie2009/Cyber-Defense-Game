@@ -12,6 +12,7 @@ public partial class PlayerAnswerView : UserControl
     private readonly MainView? _main;
     private bool _hasAnswered;
     private int _selectedAnswerIndex = -1;
+    private int _imageGeneration;
 
     public PlayerAnswerView()
     {
@@ -58,6 +59,7 @@ public partial class PlayerAnswerView : UserControl
 
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
+            _imageGeneration++;
             _hasAnswered = false;
             _selectedAnswerIndex = -1;
             SelectedImage.IsVisible = false;
@@ -87,18 +89,22 @@ public partial class PlayerAnswerView : UserControl
             ? "avares://Cyber_Defense_Game/Assets/Goed%20quizstickers.png"
             : "avares://Cyber_Defense_Game/Assets/Fout%20quizstickers.png";
 
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
         {
+            int generation = ++_imageGeneration;
             try
             {
-                using var stream = AssetLoader.Open(new Uri(resultAsset));
-                SelectedImage.Source = new Bitmap(stream);
                 AnswerGrid.IsVisible = false;
-                SelectedImage.IsVisible = true;
-
                 StatusText.Text = isCorrect
                     ? "Correct! 🎉"
                     : _hasAnswered ? "Wrong! ❌" : "Time's up! ❌";
+                using var stream = OperatingSystem.IsBrowser()
+                    ? new System.IO.MemoryStream(await new System.Net.Http.HttpClient().GetByteArrayAsync(new Uri(new Uri(BrowserFlappy.PageUrl()), "result-images/" + (isCorrect ? "Goed%20quizstickers.png" : "Fout%20quizstickers.png"))))
+                    : AssetLoader.Open(new Uri(resultAsset));
+                var bitmap = new Bitmap(stream);
+                if (generation != _imageGeneration) { bitmap.Dispose(); return; }
+                SelectedImage.Source = bitmap;
+                SelectedImage.IsVisible = true;
             }
             catch (Exception ex)
             {
@@ -133,6 +139,7 @@ public partial class PlayerAnswerView : UserControl
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _imageGeneration++;
         QuestionStore.QuestionLoaded -= OnQuestionLoaded;
         GameConnection.OptionEliminated -= OnOptionEliminated;
         GameConnection.RoundEnded -= OnRoundEnded;

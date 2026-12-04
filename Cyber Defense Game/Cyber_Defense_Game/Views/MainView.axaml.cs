@@ -294,6 +294,10 @@ public static partial class BrowserMusic
 
 public static partial class BrowserInput
 {
+    [SupportedOSPlatform("browser")]
+    [JSImport("globalThis.openMobileJoinInput")]
+    public static partial Task<string?> MobileEntryAsync(string kind, string value);
+
     public static string? AskName(string message, string defaultValue = "")
     {
         if (OperatingSystem.IsBrowser())
