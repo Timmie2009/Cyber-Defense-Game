@@ -182,7 +182,7 @@ public partial class MainView : UserControl
 
         try
         {
-            await GameConnection.ConnectAsync("https://ts.net");
+            await GameConnection.ConnectAsync(GameConnection.DefaultServerUrl);
         }
         catch (Exception ex)
         {

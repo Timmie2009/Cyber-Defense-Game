@@ -173,7 +173,7 @@ public partial class JoinView : UserControl
 
         try
         {
-            await GameConnection.ConnectAsync("https://ts.net");
+            await GameConnection.ConnectAsync(GameConnection.DefaultServerUrl);
             bool joined = await GameConnection.JoinLobbyAsync(code, name);
             if (!joined)
             {
