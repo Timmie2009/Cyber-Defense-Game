@@ -90,31 +90,33 @@
                 };
 
                 let lobbyAudioContext;
-                let lobbyEffects;
+                const lobbyEffects = new Map();
+                const effectFolders = Object.fromEntries(Object.entries({
+                    lobby: ['player_join', 'player_leave', 'game_start'],
+                    interface: ['ui_click', 'ui_hover', 'whoosh'],
+                    losing: ['game_over_breach'],
+                    points: ['answer_correct', 'answer_wrong'],
+                    power_ups: ['powerup_activate', 'powerup_bought', 'powerup_denied', 'powerup_shop_open'],
+                    timer: ['question_appear', 'timer_tick', 'timer_urgent', 'time_up'],
+                    winning: ['Scoreboard_reveal', 'victory_fanfare']
+                }).flatMap(([folder, names]) => names.map(name => [name, folder])));
 
                 window.prepareLobbyEffects = function () {
                     if (!window.AudioContext) return;
                     lobbyAudioContext ??= new AudioContext();
                     lobbyAudioContext.resume().catch(() => {});
-                    lobbyEffects ??= new Map(Object.entries({
-                        lobby: ['player_join', 'player_leave', 'game_start'],
-                        interface: ['ui_click', 'ui_hover', 'whoosh'],
-                        losing: ['game_over_breach'],
-                        points: ['answer_correct', 'answer_wrong'],
-                        power_ups: ['powerup_activate', 'powerup_bought', 'powerup_denied', 'powerup_shop_open'],
-                        timer: ['question_appear', 'timer_tick', 'timer_urgent', 'time_up'],
-                        winning: ['Scoreboard_reveal', 'victory_fanfare']
-                    }).flatMap(([folder, names]) => names.map(name => [
-                        name,
-                        fetch(`./audio/${folder}/${name}.mp3`)
-                            .then(response => response.ok ? response.arrayBuffer() : Promise.reject(response.status))
-                            .then(data => lobbyAudioContext.decodeAudioData(data))
-                            .catch(() => null)
-                    ])));
                 };
 
                 window.playLobbyEffect = async function (name) {
-                    const buffer = await lobbyEffects?.get(name);
+                    const folder = effectFolders[name];
+                    if (!folder || !lobbyAudioContext) return;
+                    if (!lobbyEffects.has(name)) {
+                        lobbyEffects.set(name, fetch(`./audio/${folder}/${name}.mp3`)
+                            .then(response => response.ok ? response.arrayBuffer() : Promise.reject(response.status))
+                            .then(data => lobbyAudioContext.decodeAudioData(data))
+                            .catch(() => { lobbyEffects.delete(name); return null; }));
+                    }
+                    const buffer = await lobbyEffects.get(name);
                     if (!buffer || lobbyAudioContext.state !== 'running') return;
                     const sound = lobbyAudioContext.createBufferSource();
                     sound.buffer = buffer;
