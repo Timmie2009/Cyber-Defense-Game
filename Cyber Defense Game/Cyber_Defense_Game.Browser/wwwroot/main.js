@@ -182,18 +182,17 @@ const config = dotnetRuntime.getConfig();
 const sharedExports = await dotnetRuntime.getAssemblyExports("Cyber_Defense_Game");
 
 if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
-    let lastSent = null;
+    let buffer = "";
 
     document.addEventListener('focusin', function (e) {
         const target = e.target;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
-            lastSent = target.value ?? '';
-            const len = lastSent.length;
-            try { target.setSelectionRange(len, len); } catch (_) { }
+            buffer = "";
+            target.value = "";
         }
     }, true);
 
-    document.addEventListener('input', function (e) {
+    document.addEventListener('beforeinput', function (e) {
         if (!e.isTrusted) return;
         const target = e.target;
         if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
@@ -201,16 +200,16 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
         const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
         if (!bridge) return;
 
-        setTimeout(() => {
-            const current = target.value ?? '';
-            if (current === lastSent) return;
-            lastSent = current;
+        e.preventDefault();
 
-            const len = current.length;
-            try { target.setSelectionRange(len, len); } catch (_) { }
+        if (e.inputType === 'deleteContentBackward') {
+            buffer = buffer.slice(0, -1);
+        } else if (e.data) {
+            buffer += e.data;
+        }
 
-            bridge.OnMobileSetText(current);
-        }, 0);
+        target.value = "";
+        bridge.OnMobileSetText(buffer);
     }, true);
 }
 

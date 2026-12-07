@@ -48,17 +48,14 @@ public partial class MainView : UserControl
 
     internal static void HandleMobileSetText(string fullText)
     {
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-        {
-            if (_focusedTextBox == null || !_focusedTextBox.IsEnabled || _focusedTextBox.IsReadOnly)
-                return;
+        if (_focusedTextBox == null || !_focusedTextBox.IsEnabled || _focusedTextBox.IsReadOnly)
+            return;
 
-            if (_focusedTextBox.Text != fullText)
-            {
-                _focusedTextBox.Text = fullText;
-                _focusedTextBox.CaretIndex = fullText.Length;
-            }
-        });
+        if (_focusedTextBox.Text != fullText)
+        {
+            _focusedTextBox.Text = fullText;
+            _focusedTextBox.CaretIndex = fullText.Length;
+        }
     }
 
     private void OnGameStarted()
