@@ -201,6 +201,8 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
         if (!bridge) return;
 
         e.preventDefault();
+        // This handler forwards the input itself; Avalonia must not process it again.
+        e.stopImmediatePropagation();
 
         if (e.inputType === 'deleteContentBackward') {
             buffer = buffer.slice(0, -1);
