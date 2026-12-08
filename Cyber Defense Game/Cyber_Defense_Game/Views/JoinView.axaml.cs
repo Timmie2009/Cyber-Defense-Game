@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia;
 using Avalonia.Interactivity;
 using System;
 using System.Linq;
@@ -9,6 +10,7 @@ namespace Cyber_Defense_Game.Views;
 
 public partial class JoinView : UserControl
 {
+    private static JoinView? _activeMobileJoin;
     private readonly MainView? _main;
     private string _enteredName = string.Empty;
     private string _enteredCode = string.Empty;
@@ -38,9 +40,61 @@ public partial class JoinView : UserControl
         }; ;
 
         NameInput.TextChanged += (_, _) => _enteredName = NameInput.Text ?? string.Empty;
+        LayoutUpdated += (_, _) => UpdateMobileFields();
     }
 
     public JoinView(MainView main) : this() => _main = main;
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (OperatingSystem.IsBrowser()) _activeMobileJoin = this;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (OperatingSystem.IsBrowser() && _activeMobileJoin == this)
+        {
+            _activeMobileJoin = null;
+            BrowserInput.RemoveMobileJoinFields();
+        }
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    internal static void SetMobileJoinField(string kind, string value)
+    {
+        var view = _activeMobileJoin;
+        if (view == null) return;
+        if (kind == "code" && view.CodeInput.IsEnabled)
+        {
+            string digits = new string(value.Where(char.IsAsciiDigit).Take(6).ToArray());
+            view.CodeInput.Text = digits;
+            view._enteredCode = digits;
+        }
+        else if (kind == "name" && view.NameInput.IsEnabled)
+        {
+            view.NameInput.Text = value;
+            view._enteredName = value;
+        }
+    }
+
+    private void UpdateMobileFields()
+    {
+        if (!OperatingSystem.IsBrowser() || _activeMobileJoin != this) return;
+        var top = TopLevel.GetTopLevel(this);
+        if (top == null || top.Bounds.Width <= 0 || top.Bounds.Height <= 0) return;
+        UpdateMobileField("code", CodeInput, JoinCodePanel.IsVisible, top);
+        UpdateMobileField("name", NameInput, NameInput.IsVisible, top);
+    }
+
+    private static void UpdateMobileField(string kind, TextBox field, bool visible, TopLevel top)
+    {
+        if (!OperatingSystem.IsBrowser()) return;
+        var point = field.TranslatePoint(new Point(0, 0), top);
+        if (!point.HasValue) return;
+        BrowserInput.UpdateMobileJoinField(kind, point.Value.X, point.Value.Y, field.Bounds.Width, field.Bounds.Height,
+            top.Bounds.Width, top.Bounds.Height, visible, field.IsEnabled, field.Text ?? string.Empty);
+    }
 
     private async Task AutoJoinAfterQrAsync(string code)
     {
@@ -189,6 +243,7 @@ public partial class JoinView : UserControl
             LobbyControlsPanel.IsVisible = true;
             CodeInput.IsEnabled = false;
             NameInput.IsEnabled = false;
+            UpdateMobileFields();
         }
         catch (Exception ex)
         {

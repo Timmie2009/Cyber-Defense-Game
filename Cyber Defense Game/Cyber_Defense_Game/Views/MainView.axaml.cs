@@ -317,6 +317,18 @@ public static partial class BrowserInput
 {
     [SupportedOSPlatform("browser")]
     [JSExport]
+    public static void OnNativeJoinInput(string kind, string value) => JoinView.SetMobileJoinField(kind, value);
+
+    [SupportedOSPlatform("browser")]
+    [JSImport("globalThis.updateMobileJoinField")]
+    public static partial void UpdateMobileJoinField(string kind, double x, double y, double width, double height, double viewWidth, double viewHeight, bool visible, bool enabled, string value);
+
+    [SupportedOSPlatform("browser")]
+    [JSImport("globalThis.removeMobileJoinFields")]
+    public static partial void RemoveMobileJoinFields();
+
+    [SupportedOSPlatform("browser")]
+    [JSExport]
     public static void OnMobileSetText(string fullText)
     {
         MainView.HandleMobileSetText(fullText);
