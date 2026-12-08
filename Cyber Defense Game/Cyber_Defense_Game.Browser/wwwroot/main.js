@@ -183,13 +183,47 @@ const sharedExports = await dotnetRuntime.getAssemblyExports("Cyber_Defense_Game
 
 if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
     let buffer = "";
+    let composing = false;
+    let compositionBase = "";
+    let compositionText = "";
+    let justCommitted = null;
+
+    const isInput = target => target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
+    const send = () => sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput?.OnMobileSetText(buffer);
 
     document.addEventListener('focusin', function (e) {
         const target = e.target;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+        if (isInput(target)) {
             buffer = "";
+            composing = false;
+            compositionBase = compositionText = "";
+            justCommitted = null;
             target.value = "";
         }
+    }, true);
+
+    document.addEventListener('compositionstart', function (e) {
+        if (!e.isTrusted || !isInput(e.target)) return;
+        composing = true;
+        compositionBase = buffer;
+        compositionText = "";
+        e.stopImmediatePropagation();
+    }, true);
+
+    document.addEventListener('compositionupdate', function (e) {
+        if (!e.isTrusted || !isInput(e.target)) return;
+        e.stopImmediatePropagation();
+    }, true);
+
+    document.addEventListener('compositionend', function (e) {
+        if (!e.isTrusted || !isInput(e.target) || !composing) return;
+        e.stopImmediatePropagation();
+        compositionText = e.data ?? compositionText;
+        buffer = compositionBase + compositionText;
+        composing = false;
+        justCommitted = compositionText;
+        setTimeout(() => { justCommitted = null; }, 0);
+        send();
     }, true);
 
     document.addEventListener('beforeinput', function (e) {
@@ -204,8 +238,16 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
         // This handler forwards the input itself; Avalonia must not process it again.
         e.stopImmediatePropagation();
 
-        if (e.inputType === 'deleteContentBackward') {
+        if (e.inputType === 'insertCompositionText') {
+            if (!composing) { composing = true; compositionBase = buffer; }
+            compositionText = e.data ?? "";
+            buffer = compositionBase + compositionText;
+        } else if (e.inputType === 'deleteContentBackward') {
             buffer = buffer.slice(0, -1);
+        } else if (e.data && composing && e.data === compositionText) {
+            // Some keyboards send a separate commit for the same composition.
+        } else if (e.data && justCommitted !== null && e.data === justCommitted) {
+            justCommitted = null;
         } else if (e.data) {
             buffer += e.data;
         }
