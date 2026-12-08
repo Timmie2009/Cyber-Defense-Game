@@ -45,7 +45,7 @@
             </Border>
 
             <!-- 6-Digit Lobby Code + Scan QR Code -->
-            <Grid ColumnDefinitions="*,Auto">
+            <Grid x:Name="JoinCodePanel" ColumnDefinitions="*,Auto">
                 <TextBox x:Name="CodeInput"
                          Grid.Column="0"
                          Height="62"

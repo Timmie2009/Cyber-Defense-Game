@@ -39,7 +39,7 @@ export function stopHostMusic() {
 globalThis.getLobbyCodeFromUrl = function () {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
-    return code ? code.replace(/\D/g, "").slice(0, 6) : "";
+    return code && /^[0-9]{6}$/.test(code) ? code : "";
 };
 
 globalThis.scanLobbyQrCode = async function () {

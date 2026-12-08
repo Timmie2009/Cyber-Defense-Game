@@ -21,9 +21,9 @@ public partial class JoinView : UserControl
         {
             _enteredCode = GameConnection.PendingJoinCode;
             CodeInput.Text = _enteredCode;
-            StatusText.Text = $"Lobby code {_enteredCode} loaded from QR code!";
+            JoinCodePanel.IsVisible = false;
+            StatusText.Text = $"Lobby {_enteredCode} selected. Enter your name to join.";
             GameConnection.PendingJoinCode = string.Empty;
-            _ = AutoJoinAfterQrAsync(_enteredCode);
         }
 
         CodeInput.TextChanged += (_, _) =>
@@ -175,8 +175,15 @@ public partial class JoinView : UserControl
 
         try
         {
-            await GameConnection.ConnectAsync("https://ts.net");
-            await GameConnection.JoinLobbyAsync(code, name);
+            await GameConnection.ConnectAsync(GameConnection.DefaultServerUrl);
+            bool joined = await GameConnection.JoinLobbyAsync(code, name);
+            if (!joined)
+            {
+                SubmitNameButton.IsEnabled = true;
+                StatusText.Text = "Lobby not found or no longer active. Check the code and try again.";
+                JoinCodePanel.IsVisible = true;
+                return;
+            }
 
             StatusText.Text = $"Joined lobby {code} as {name}! Waiting for host to start...";
             LobbyControlsPanel.IsVisible = true;
