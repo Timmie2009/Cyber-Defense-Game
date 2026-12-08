@@ -182,31 +182,34 @@ const config = dotnetRuntime.getConfig();
 const sharedExports = await dotnetRuntime.getAssemblyExports("Cyber_Defense_Game");
 
 if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
-    const isInput = target => target?.classList?.contains('avalonia-input-element');
-    const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
+    let buffer = "";
 
     document.addEventListener('focusin', function (e) {
         const target = e.target;
-        if (isInput(target) && bridge) target.value = bridge.OnMobileGetText() ?? '';
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+            buffer = "";
+            target.value = "";
+        }
     }, true);
 
-    // Let the browser and IME edit the real input. Do not send the same keyboard
-    // or composition events to Avalonia as well; only sync the resulting value.
-    for (const type of ['beforeinput', 'compositionstart', 'compositionupdate', 'compositionend']) {
-        document.addEventListener(type, e => {
-            if (e.isTrusted && isInput(e.target) && bridge) e.stopImmediatePropagation();
-        }, true);
-    }
-    for (const type of ['keydown', 'keyup']) {
-        document.addEventListener(type, e => {
-            if (e.isTrusted && isInput(e.target) && bridge && !['Enter', 'Tab', 'Escape'].includes(e.key))
-                e.stopImmediatePropagation();
-        }, true);
-    }
-    document.addEventListener('input', e => {
-        if (!e.isTrusted || !isInput(e.target) || !bridge) return;
-        e.stopImmediatePropagation();
-        bridge.OnMobileSetText(e.target.value);
+    document.addEventListener('beforeinput', function (e) {
+        if (!e.isTrusted) return;
+        const target = e.target;
+        if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
+
+        const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
+        if (!bridge) return;
+
+        e.preventDefault();
+
+        if (e.inputType === 'deleteContentBackward') {
+            buffer = buffer.slice(0, -1);
+        } else if (e.data) {
+            buffer += e.data;
+        }
+
+        target.value = "";
+        bridge.OnMobileSetText(buffer);
     }, true);
 }
 
