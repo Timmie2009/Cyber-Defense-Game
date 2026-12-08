@@ -182,78 +182,31 @@ const config = dotnetRuntime.getConfig();
 const sharedExports = await dotnetRuntime.getAssemblyExports("Cyber_Defense_Game");
 
 if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
-    let buffer = "";
-    let composing = false;
-    let compositionBase = "";
-    let compositionText = "";
-    let justCommitted = null;
-
-    const isInput = target => target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
-    const send = () => sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput?.OnMobileSetText(buffer);
+    const isInput = target => target?.classList?.contains('avalonia-input-element');
+    const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
 
     document.addEventListener('focusin', function (e) {
         const target = e.target;
-        if (isInput(target)) {
-            buffer = "";
-            composing = false;
-            compositionBase = compositionText = "";
-            justCommitted = null;
-            target.value = "";
-        }
+        if (isInput(target) && bridge) target.value = bridge.OnMobileGetText() ?? '';
     }, true);
 
-    document.addEventListener('compositionstart', function (e) {
-        if (!e.isTrusted || !isInput(e.target)) return;
-        composing = true;
-        compositionBase = buffer;
-        compositionText = "";
+    // Let the browser and IME edit the real input. Do not send the same keyboard
+    // or composition events to Avalonia as well; only sync the resulting value.
+    for (const type of ['beforeinput', 'compositionstart', 'compositionupdate', 'compositionend']) {
+        document.addEventListener(type, e => {
+            if (e.isTrusted && isInput(e.target) && bridge) e.stopImmediatePropagation();
+        }, true);
+    }
+    for (const type of ['keydown', 'keyup']) {
+        document.addEventListener(type, e => {
+            if (e.isTrusted && isInput(e.target) && bridge && !['Enter', 'Tab', 'Escape'].includes(e.key))
+                e.stopImmediatePropagation();
+        }, true);
+    }
+    document.addEventListener('input', e => {
+        if (!e.isTrusted || !isInput(e.target) || !bridge) return;
         e.stopImmediatePropagation();
-    }, true);
-
-    document.addEventListener('compositionupdate', function (e) {
-        if (!e.isTrusted || !isInput(e.target)) return;
-        e.stopImmediatePropagation();
-    }, true);
-
-    document.addEventListener('compositionend', function (e) {
-        if (!e.isTrusted || !isInput(e.target) || !composing) return;
-        e.stopImmediatePropagation();
-        compositionText = e.data ?? compositionText;
-        buffer = compositionBase + compositionText;
-        composing = false;
-        justCommitted = compositionText;
-        setTimeout(() => { justCommitted = null; }, 0);
-        send();
-    }, true);
-
-    document.addEventListener('beforeinput', function (e) {
-        if (!e.isTrusted) return;
-        const target = e.target;
-        if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
-
-        const bridge = sharedExports?.Cyber_Defense_Game?.Views?.BrowserInput;
-        if (!bridge) return;
-
-        e.preventDefault();
-        // This handler forwards the input itself; Avalonia must not process it again.
-        e.stopImmediatePropagation();
-
-        if (e.inputType === 'insertCompositionText') {
-            if (!composing) { composing = true; compositionBase = buffer; }
-            compositionText = e.data ?? "";
-            buffer = compositionBase + compositionText;
-        } else if (e.inputType === 'deleteContentBackward') {
-            buffer = buffer.slice(0, -1);
-        } else if (e.data && composing && e.data === compositionText) {
-            // Some keyboards send a separate commit for the same composition.
-        } else if (e.data && justCommitted !== null && e.data === justCommitted) {
-            justCommitted = null;
-        } else if (e.data) {
-            buffer += e.data;
-        }
-
-        target.value = "";
-        bridge.OnMobileSetText(buffer);
+        bridge.OnMobileSetText(e.target.value);
     }, true);
 }
 

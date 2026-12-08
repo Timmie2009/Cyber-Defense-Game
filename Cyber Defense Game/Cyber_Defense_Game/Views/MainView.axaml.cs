@@ -56,6 +56,8 @@ public partial class MainView : UserControl
         Loaded += MainView_Loaded;
     }
 
+    internal static string GetMobileText() => _focusedTextBox?.Text ?? string.Empty;
+
     internal static void HandleMobileSetText(string fullText)
     {
         if (_focusedTextBox == null || !_focusedTextBox.IsEnabled || _focusedTextBox.IsReadOnly)
@@ -315,6 +317,10 @@ public static partial class BrowserMusic
 
 public static partial class BrowserInput
 {
+    [SupportedOSPlatform("browser")]
+    [JSExport]
+    public static string OnMobileGetText() => MainView.GetMobileText();
+
     [SupportedOSPlatform("browser")]
     [JSExport]
     public static void OnMobileSetText(string fullText)
