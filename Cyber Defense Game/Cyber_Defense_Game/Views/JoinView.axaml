@@ -45,34 +45,36 @@
             </Border>
 
             <!-- 6-Digit Lobby Code + Scan QR Code -->
-            <Grid x:Name="JoinCodePanel" ColumnDefinitions="*,Auto">
-                <TextBox x:Name="CodeInput"
-                         Grid.Column="0"
-                         Height="62"
-                         MaxLength="6"
-                         Foreground="White"
-                         CaretBrush="White"
-                         BorderThickness="2"
-                         FontSize="24"
-                         FontWeight="Bold"
-                         TextAlignment="Center"
-                         VerticalContentAlignment="Center"
-                         CornerRadius="14"
-                         Margin="0,0,10,0"
-                         PlaceholderText="123456" />
+            <Grid x:Name="JoinCodePanel">
+                <UniformGrid x:Name="CodeGrid" Rows="1" Columns="2">
+                    <TextBox x:Name="CodeInput"
+                             Height="62"
+                             MaxLength="6"
+                             Foreground="White"
+                             CaretBrush="White"
+                             BorderThickness="2"
+                             FontSize="24"
+                             FontWeight="Bold"
+                             TextAlignment="Center"
+                             VerticalContentAlignment="Center"
+                             CornerRadius="14"
+                             Margin="0,0,6,0"
+                             HorizontalAlignment="Stretch"
+                             PlaceholderText="123456" />
 
-                <Button x:Name="ScanQrButton"
-                        Grid.Column="1"
-                        Content="Scan QR Code"
-                        Height="62"
-                        Padding="18,0"
-                        BorderThickness="2"
-                        FontSize="18"
-                        FontWeight="Bold"
-                        CornerRadius="14"
-                        HorizontalContentAlignment="Center"
-                        VerticalContentAlignment="Center"
-                        Click="ScanQr_Click" />
+                    <Button x:Name="ScanQrButton"
+                            Content="Scan QR Code"
+                            Height="62"
+                            BorderThickness="2"
+                            FontSize="19"
+                            FontWeight="Bold"
+                            CornerRadius="14"
+                            Margin="6,0,0,0"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Click="ScanQr_Click" />
+                </UniformGrid>
             </Grid>
 
             <!-- Your Name -->
@@ -111,63 +113,63 @@
                        TextAlignment="Center" />
 
             <!-- Lobby Image Controls -->
-            <StackPanel x:Name="LobbyControlsPanel"
-                        IsVisible="False"
-                        Orientation="Horizontal"
-                        Spacing="12"
-                        HorizontalAlignment="Center"
-                        Margin="0,6,0,0">
+            <UniformGrid x:Name="LobbyControlsPanel"
+                         IsVisible="False"
+                         Rows="1"
+                         Columns="3"
+                         Margin="0,4,0,0">
                 <Button x:Name="Image1Button"
                         Content="Image 1"
-                        Width="120"
-                        Height="50"
+                        Height="52"
+                        Margin="4"
                         BorderThickness="2"
-                        FontSize="16"
+                        FontSize="17"
                         FontWeight="Bold"
                         CornerRadius="12"
+                        HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
                         VerticalContentAlignment="Center"
                         Click="Image1_Click" />
 
                 <Button x:Name="Image2Button"
                         Content="Image 2"
-                        Width="120"
-                        Height="50"
+                        Height="52"
+                        Margin="4"
                         BorderThickness="2"
-                        FontSize="16"
+                        FontSize="17"
                         FontWeight="Bold"
                         CornerRadius="12"
+                        HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
                         VerticalContentAlignment="Center"
                         Click="Image2_Click" />
 
                 <Button x:Name="Image3Button"
                         Content="Image 3"
-                        Width="120"
-                        Height="50"
+                        Height="52"
+                        Margin="4"
                         BorderThickness="2"
-                        FontSize="16"
+                        FontSize="17"
                         FontWeight="Bold"
                         CornerRadius="12"
+                        HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
                         VerticalContentAlignment="Center"
                         Click="Image3_Click" />
-            </StackPanel>
+            </UniformGrid>
 
             <!-- Back Button -->
             <Button x:Name="BackButton"
                     Content="Back"
-                    Width="200"
                     Height="58"
                     BorderThickness="2"
                     FontSize="20"
                     FontWeight="Bold"
                     CornerRadius="14"
+                    HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
                     VerticalContentAlignment="Center"
-                    HorizontalAlignment="Center"
                     Click="Back_Click" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>
-

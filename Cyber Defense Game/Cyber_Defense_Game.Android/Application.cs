@@ -14,8 +14,7 @@ namespace Cyber_Defense_Game.Android
 
         protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
         {
-            return base.CustomizeAppBuilder(builder)
-            .WithInterFont();
+            return base.CustomizeAppBuilder(builder)           ;
         }
     }
 }

@@ -18,6 +18,7 @@ public partial class JoinView : UserControl
     public JoinView()
     {
         InitializeComponent();
+        SizeChanged += (_, e) => UpdateResponsiveLayout(e.NewSize.Width, e.NewSize.Height);
 
         if (!string.IsNullOrWhiteSpace(GameConnection.PendingJoinCode))
         {
@@ -41,6 +42,33 @@ public partial class JoinView : UserControl
 
         NameInput.TextChanged += (_, _) => _enteredName = NameInput.Text ?? string.Empty;
         LayoutUpdated += (_, _) => UpdateMobileFields();
+    }
+    private void UpdateResponsiveLayout(double width, double height)
+    {
+        if (width <= 0 || height <= 0) return;
+
+        bool isPortrait = height > width;
+
+        if (isPortrait)
+        {
+            CodeGrid.Rows = 2;
+            CodeGrid.Columns = 1;
+            CodeInput.Margin = new Thickness(0, 0, 0, 10);
+            ScanQrButton.Margin = new Thickness(0);
+
+            LobbyControlsPanel.Rows = 3;
+            LobbyControlsPanel.Columns = 1;
+        }
+        else
+        {
+            CodeGrid.Rows = 1;
+            CodeGrid.Columns = 2;
+            CodeInput.Margin = new Thickness(0, 0, 6, 0);
+            ScanQrButton.Margin = new Thickness(6, 0, 0, 0);
+
+            LobbyControlsPanel.Rows = 1;
+            LobbyControlsPanel.Columns = 3;
+        }
     }
 
     public JoinView(MainView main) : this() => _main = main;

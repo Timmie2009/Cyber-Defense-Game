@@ -1,8 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Cyber_Defense_Game.Views.MenuView">
-     <Grid>
-        <StackPanel Orientation="Horizontal"
+    <Grid>
+        <StackPanel x:Name="MenuStack"
+                    Orientation="Horizontal"
                     Spacing="24"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">

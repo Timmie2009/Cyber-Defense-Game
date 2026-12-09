@@ -13,9 +13,24 @@ public partial class PlayerUpgradeView : UserControl
     public PlayerUpgradeView()
     {
         InitializeComponent();
+
+        SizeChanged += (_, e) => UpdateGridLayout(e.NewSize.Width, e.NewSize.Height);
     }
 
     public PlayerUpgradeView(MainView main) : this() => _main = main;
+
+    private void UpdateGridLayout(double width, double height)
+    {
+        if (width <= 0 || height <= 0) return;
+
+        int visibleCount = 1; // SkipButton is always visible
+        if (Option1Button.IsVisible) visibleCount++;
+        if (Option2Button.IsVisible) visibleCount++;
+
+        bool isPortrait = height > width;
+        UpgradeGrid.Rows = isPortrait ? visibleCount : 1;
+        UpgradeGrid.Columns = isPortrait ? 1 : visibleCount;
+    }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -43,6 +58,7 @@ public partial class PlayerUpgradeView : UserControl
         }
 
         StatusText.Text = "Vote for an upgrade or skip to save score!";
+        UpdateGridLayout(Bounds.Width, Bounds.Height);
     }
 
     private void Option1_Click(object? sender, RoutedEventArgs e)
