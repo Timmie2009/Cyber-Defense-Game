@@ -22,76 +22,83 @@
                        TextAlignment="Center" />
         </Border>
 
-        <!-- Result / chosen sticker image (hidden until player votes or round ends) -->
-        <Image x:Name="SelectedImage"
-               IsVisible="False"
-               Stretch="Uniform"
-               MaxWidth="420"
-               MaxHeight="420"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center" />
+        <!-- Main content area: holds both the answer grid and the centered result sticker -->
+        <Grid>
+            <!-- Result / chosen sticker image (centered across the full screen) -->
+            <Image x:Name="SelectedImage"
+                   IsVisible="False"
+                   Stretch="Uniform"
+                   MaxWidth="420"
+                   MaxHeight="420"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
 
-        <!-- 4 Answer Buttons: 2x2 on Desktop/Landscape, 4x1 Top-to-Bottom on Portrait Phone -->
-        <UniformGrid x:Name="AnswerGrid" Rows="2" Columns="2">
-            <Button x:Name="RedButton"
-                    Background="#D32F2F"
-                    Foreground="White"
-                    FontSize="26"
-                    FontWeight="Bold"
-                    CornerRadius="16"
-                    Margin="8"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch"
-                    HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center"
-                    Click="Red_Click">
-                <TextBlock Text="A • RED" TextAlignment="Center" />
-            </Button>
+            <!-- 4 Answer Buttons with original images (2x2 on Desktop/Landscape, 4x1 on Portrait Phone) -->
+            <UniformGrid x:Name="AnswerGrid" Rows="2" Columns="2">
+                <Button x:Name="RedButton"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Padding="0"
+                        Margin="8"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch"
+                        Click="Red_Click">
+                    <Image Source="avares://Cyber_Defense_Game/Assets/Rood.png"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+                </Button>
 
-            <Button x:Name="GreenButton"
-                    Background="#388E3C"
-                    Foreground="White"
-                    FontSize="26"
-                    FontWeight="Bold"
-                    CornerRadius="16"
-                    Margin="8"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch"
-                    HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center"
-                    Click="Green_Click">
-                <TextBlock Text="B • GREEN" TextAlignment="Center" />
-            </Button>
+                <Button x:Name="GreenButton"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Padding="0"
+                        Margin="8"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch"
+                        Click="Green_Click">
+                    <Image Source="avares://Cyber_Defense_Game/Assets/Groen.png"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+                </Button>
 
-            <Button x:Name="BlueButton"
-                    Background="#1976D2"
-                    Foreground="White"
-                    FontSize="26"
-                    FontWeight="Bold"
-                    CornerRadius="16"
-                    Margin="8"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch"
-                    HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center"
-                    Click="Blue_Click">
-                <TextBlock Text="C • BLUE" TextAlignment="Center" />
-            </Button>
+                <Button x:Name="BlueButton"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Padding="0"
+                        Margin="8"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch"
+                        Click="Blue_Click">
+                    <Image Source="avares://Cyber_Defense_Game/Assets/Blauw.png"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+                </Button>
 
-            <Button x:Name="WhiteButton"
-                    Background="#ECEFF1"
-                    Foreground="#111B2E"
-                    FontSize="26"
-                    FontWeight="Bold"
-                    CornerRadius="16"
-                    Margin="8"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch"
-                    HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center"
-                    Click="White_Click">
-                <TextBlock Text="D • WHITE" TextAlignment="Center" />
-            </Button>
-        </UniformGrid>
+                <Button x:Name="WhiteButton"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Padding="0"
+                        Margin="8"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch"
+                        Click="White_Click">
+                    <Image Source="avares://Cyber_Defense_Game/Assets/Wit.png"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+                </Button>
+            </UniformGrid>
+        </Grid>
     </DockPanel>
 </UserControl>

@@ -24,11 +24,8 @@ public partial class HostQuestionView : UserControl
     {
         InitializeComponent();
 
-        SizeChanged += (_, e) => ApplyResponsiveLayout(e.NewSize.Width, e.NewSize.Height);
-
         Loaded += (_, _) =>
         {
-            ApplyResponsiveLayout(Bounds.Width, Bounds.Height);
             _attachedTopLevel = TopLevel.GetTopLevel(this);
             _attachedTopLevel?.AddHandler(KeyDownEvent, OnHostKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
         };
@@ -38,57 +35,6 @@ public partial class HostQuestionView : UserControl
             _attachedTopLevel?.RemoveHandler(KeyDownEvent, OnHostKeyDown);
             _attachedTopLevel = null;
         };
-    }
-    private void ApplyResponsiveLayout(double width, double height)
-    {
-        if (width <= 0 || height <= 0) return;
-
-        bool isPortrait = height > width;
-
-        if (isPortrait)
-        {
-            RootScrollViewer.VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
-            RootDock.Margin = new Thickness(12);
-
-            HeaderGrid.RowDefinitions = new RowDefinitions("Auto,Auto,Auto");
-
-            Grid.SetRow(StatusBadge, 0);
-            StatusBadge.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
-            StatusBadge.Margin = new Thickness(0, 0, 0, 8);
-
-            Grid.SetRow(QuestionBox, 1);
-            QuestionBox.Margin = new Thickness(0, 0, 0, 8);
-            QuestionBox.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
-
-            Grid.SetRow(NextQuestionButton, 2);
-            NextQuestionButton.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
-
-            OptionsGrid.Rows = 4;
-            OptionsGrid.Columns = 1;
-            OptionsGrid.Margin = new Thickness(4);
-        }
-        else
-        {
-            RootScrollViewer.VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
-            RootDock.Margin = new Thickness(30);
-
-            HeaderGrid.RowDefinitions = new RowDefinitions("Auto");
-
-            Grid.SetRow(StatusBadge, 0);
-            StatusBadge.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
-            StatusBadge.Margin = new Thickness(0);
-
-            Grid.SetRow(QuestionBox, 0);
-            QuestionBox.Margin = new Thickness(290, 0, 290, 0);
-            QuestionBox.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
-
-            Grid.SetRow(NextQuestionButton, 0);
-            NextQuestionButton.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;
-
-            OptionsGrid.Rows = 2;
-            OptionsGrid.Columns = 2;
-            OptionsGrid.Margin = new Thickness(20, 5, 20, 5);
-        }
     }
 
     public HostQuestionView(MainView main) : this() => _main = main;
