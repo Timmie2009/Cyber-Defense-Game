@@ -160,18 +160,18 @@ public partial class HostQuestionView : UserControl
     private void UpdateStatusBadge(bool roundThreatScannerActive)
     {
         ScoreText.Text = $"Score: {UpgradeStore.TeamScore}";
-        string hearts = new string('❤', Math.Max(0, UpgradeStore.TeamLives));
+        string hearts = new string('♥', Math.Max(0, UpgradeStore.TeamLives));
         LivesText.Text = $"Lives: {hearts} ({UpgradeStore.TeamLives}/3)";
 
         List<string> buffs = new();
         if (UpgradeStore.ExtraTimeRoundsLeft > 0)
-            buffs.Add($"⏱ Extra Time ({UpgradeStore.ExtraTimeRoundsLeft} left)");
+            buffs.Add($"♫ Extra Time ({UpgradeStore.ExtraTimeRoundsLeft} left)");
  
         if (_roundOverclockActive)
-            buffs.Add($"⚡ Overclock 2.5x / 2x DMG ({UpgradeStore.OverclockRoundsLeft} left)");
+            buffs.Add($"☼ Overclock 2.5x / 2x DMG ({UpgradeStore.OverclockRoundsLeft} left)");
 
         if (roundThreatScannerActive)
-            buffs.Add($"🔍 Threat Scanner ({UpgradeStore.ThreatScannerRoundsLeft} left)");
+            buffs.Add($"☻ Threat Scanner ({UpgradeStore.ThreatScannerRoundsLeft} left)");
 
         if (buffs.Count > 0)
         {

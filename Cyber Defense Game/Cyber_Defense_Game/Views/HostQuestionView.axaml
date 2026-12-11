@@ -28,7 +28,7 @@
                                    Foreground="#4CAF50"
                                    HorizontalAlignment="Center" />
                         <TextBlock x:Name="LivesText"
-                                   Text="Lives: ❤️❤️❤️ (3/3)"
+                                   Text="Lives: ♥♥♥ (3/3)"
                                    FontSize="15"
                                    FontWeight="SemiBold"
                                    Foreground="#FF5252"
